@@ -1,0 +1,40 @@
+{
+  "id": "internal_gb",
+  "name": "GB 内齿轮",
+  "master": "C:/SOLIDWORKS Data/browser/GB/power transmission/gears\\internal spur gear_gb.sldprt",
+  "fields": {
+    "module": {
+      "var": "Module",
+      "kind": "equation",
+      "label": "模数"
+    },
+    "teeth": {
+      "var": "Num_teeth",
+      "kind": "equation",
+      "label": "齿数"
+    },
+    "pressure_angle": {
+      "var": "Ap",
+      "kind": "equation",
+      "label": "压力角"
+    },
+    "face_width": {
+      "var": "Width",
+      "kind": "equation",
+      "label": "齿宽"
+    },
+    "outer_dia": {
+      "var": "Diameter@HoldingSke",
+      "kind": "equation",
+      "label": "外径（毛坯）"
+    }
+  },
+  "pattern": "TeethCuts",
+  "lock_equations": [
+    "Num_teeth@TeethCuts"
+  ],
+  "native_ok": [
+    "齿形"
+  ],
+  "note": "没有毂/孔/键槽变量；Diameter@HoldingSke 是毛坯外径，不是齿顶圆"
+}

@@ -1,0 +1,22 @@
+[    0.00s] ok    齿槽轮廓 {"points": 91, "area_mm2": 13.9112}
+已连接到运行中的 SolidWorks 实例（ProgID: SldWorks.Application）
+当前文档: LJT01.01_圆柱直齿轮.SLDPRT (类型: 零件)
+已创建新零件文档
+[    1.67s] ok    新建零件 {"title": "零件4", "sw_rev": "33.0.0"}
+[    2.92s] ok    齿圈光坯 {"bbox": [-31.0, -31.0, -15.0, 31.0, 31.0, 0.0], "z_sign": -1.0, "z_rim_end": -15.0}
+[    4.19s] ok    轮毂拉伸 {"bbox": [-31.0, -31.0, -25.0, 31.0, 31.0, 0.0], "solids": 1}
+[    5.07s] ok    R3圆角 {"edges": 1, "feature": "圆角1"}
+[    6.69s] ok    齿顶倒钝C1.5 {"edges": 2, "feature": "倒角1"}
+[    7.85s] ok    轮毂倒角C2 {"edges": 1, "feature": "倒角2"}
+[    9.36s] ok    内孔+键槽 {"bbox": [-31.0, -31.0, -25.0, 31.0, 31.0, 0.0], "faces": 13}
+[   13.70s] ok    内孔倒角C2 {"edges": 2, "feature": "倒角3"}
+[   24.82s] ok    齿槽草图 {"lines": 91, "expect": 91}
+[   26.72s] ok    齿槽切除 {"bbox": [-31.0, -31.0, -25.0, 31.0, 31.0, 0.0], "faces": 104}
+[   92.89s] ok    齿槽阵列 {"axis": "基准轴1", "bbox": [-30.896, -30.986, -25.0, 31.0, 30.988, 0.0], "faces": 2680}
+保存成功: out\LJT01.01_圆柱直齿轮.SLDPRT
+.STEP 导出成功: out\LJT01.01_圆柱直齿轮.STEP
+[  137.11s] ok    保存SLDPRT {"path": "out\\LJT01.01_圆柱直齿轮.SLDPRT", "size": 2472004}
+[  137.11s] ok    导出STEP {"path": "out\\LJT01.01_圆柱直齿轮.STEP", "size": 6941464}
+[  172.54s] ok    四视图预览 {"count": 4}
+report -> out\build_report.json
+ALL OK

@@ -1,0 +1,873 @@
+{
+ "summary": [
+  {
+   "part": "箱座.SLDPRT",
+   "sketches": 28,
+   "fully_defined": 2,
+   "under_defined": 26,
+   "zero_constraint": 21,
+   "dims_total": 28,
+   "first_sketch": "草图1",
+   "first_dims": 7,
+   "first_relations": 13,
+   "first_origin": {
+    "points": 16,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "箱座"
+  },
+  {
+   "part": "箱盖.SLDPRT",
+   "sketches": 25,
+   "fully_defined": 0,
+   "under_defined": 25,
+   "zero_constraint": 24,
+   "dims_total": 2,
+   "first_sketch": "草图1",
+   "first_dims": 2,
+   "first_relations": 9,
+   "first_origin": {
+    "points": 9,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "箱盖"
+  },
+  {
+   "part": "CS-01_高速轴.SLDPRT",
+   "sketches": 3,
+   "fully_defined": 0,
+   "under_defined": 3,
+   "zero_constraint": 1,
+   "dims_total": 23,
+   "first_sketch": "草图1",
+   "first_dims": 22,
+   "first_relations": 38,
+   "first_origin": {
+    "points": 35,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "高速轴"
+  },
+  {
+   "part": "CS-02_中间轴.SLDPRT",
+   "sketches": 3,
+   "fully_defined": 0,
+   "under_defined": 3,
+   "zero_constraint": 1,
+   "dims_total": 29,
+   "first_sketch": "草图1",
+   "first_dims": 29,
+   "first_relations": 47,
+   "first_origin": {
+    "points": 48,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "中间轴"
+  },
+  {
+   "part": "CS-03_低速轴.SLDPRT",
+   "sketches": 3,
+   "fully_defined": 0,
+   "under_defined": 3,
+   "zero_constraint": 2,
+   "dims_total": 24,
+   "first_sketch": "草图1",
+   "first_dims": 24,
+   "first_relations": 41,
+   "first_origin": {
+    "points": 40,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "低速轴"
+  },
+  {
+   "part": "CS-04_大齿轮2.SLDPRT",
+   "sketches": 8,
+   "fully_defined": 5,
+   "under_defined": 3,
+   "zero_constraint": 0,
+   "dims_total": 12,
+   "first_sketch": "草图1",
+   "first_dims": 1,
+   "first_relations": 2,
+   "first_origin": {
+    "points": 1,
+    "point_at_origin": true,
+    "has_coincident": false
+   },
+   "label": "大齿轮2"
+  },
+  {
+   "part": "CS-05_大齿轮4.SLDPRT",
+   "sketches": 8,
+   "fully_defined": 5,
+   "under_defined": 3,
+   "zero_constraint": 0,
+   "dims_total": 11,
+   "first_sketch": "草图1",
+   "first_dims": 1,
+   "first_relations": 2,
+   "first_origin": {
+    "points": 1,
+    "point_at_origin": true,
+    "has_coincident": false
+   },
+   "label": "大齿轮4"
+  },
+  {
+   "part": "CS-08-01_透盖φ80.SLDPRT",
+   "sketches": 3,
+   "fully_defined": 0,
+   "under_defined": 3,
+   "zero_constraint": 0,
+   "dims_total": 4,
+   "first_sketch": "草图1",
+   "first_dims": 0,
+   "first_relations": 2,
+   "first_origin": {
+    "points": 12,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "透盖80"
+  },
+  {
+   "part": "CS-08-02_透盖φ100.SLDPRT",
+   "sketches": 3,
+   "fully_defined": 0,
+   "under_defined": 3,
+   "zero_constraint": 0,
+   "dims_total": 4,
+   "first_sketch": "草图1",
+   "first_dims": 0,
+   "first_relations": 8,
+   "first_origin": {
+    "points": 16,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "透盖100"
+  },
+  {
+   "part": "CS-09-01_闷盖φ80.SLDPRT",
+   "sketches": 3,
+   "fully_defined": 0,
+   "under_defined": 3,
+   "zero_constraint": 0,
+   "dims_total": 4,
+   "first_sketch": "草图1",
+   "first_dims": 0,
+   "first_relations": 3,
+   "first_origin": {
+    "points": 10,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "闷盖80"
+  },
+  {
+   "part": "CS-09-02_闷盖φ85.SLDPRT",
+   "sketches": 3,
+   "fully_defined": 0,
+   "under_defined": 3,
+   "zero_constraint": 0,
+   "dims_total": 4,
+   "first_sketch": "草图1",
+   "first_dims": 0,
+   "first_relations": 3,
+   "first_origin": {
+    "points": 10,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "闷盖85"
+  },
+  {
+   "part": "CS-09-03_闷盖φ100.SLDPRT",
+   "sketches": 3,
+   "fully_defined": 0,
+   "under_defined": 3,
+   "zero_constraint": 0,
+   "dims_total": 4,
+   "first_sketch": "草图1",
+   "first_dims": 0,
+   "first_relations": 4,
+   "first_origin": {
+    "points": 10,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "闷盖100"
+  },
+  {
+   "part": "CS-11-01_挡油环φ80.SLDPRT",
+   "sketches": 1,
+   "fully_defined": 0,
+   "under_defined": 1,
+   "zero_constraint": 0,
+   "dims_total": 0,
+   "first_sketch": "草图1",
+   "first_dims": 0,
+   "first_relations": 2,
+   "first_origin": {
+    "points": 8,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "挡油环80"
+  },
+  {
+   "part": "CS-12_视孔盖.SLDPRT",
+   "sketches": 2,
+   "fully_defined": 0,
+   "under_defined": 2,
+   "zero_constraint": 1,
+   "dims_total": 4,
+   "first_sketch": "草图1",
+   "first_dims": 0,
+   "first_relations": 0,
+   "first_origin": {
+    "points": 12,
+    "point_at_origin": false,
+    "has_coincident": false
+   },
+   "label": "视孔盖"
+  },
+  {
+   "part": "CS-14_杆式油标M16.SLDPRT",
+   "sketches": 1,
+   "fully_defined": 0,
+   "under_defined": 1,
+   "zero_constraint": 0,
+   "dims_total": 0,
+   "first_sketch": "草图1",
+   "first_dims": 0,
+   "first_relations": 3,
+   "first_origin": {
+    "points": 28,
+    "point_at_origin": true,
+    "has_coincident": false
+   },
+   "label": "油标M16"
+  }
+ ],
+ "detail": {
+  "箱座": [
+   [
+    "草图1",
+    2,
+    7,
+    13
+   ],
+   [
+    "草图2",
+    2,
+    3,
+    12
+   ],
+   [
+    "草图3",
+    2,
+    8,
+    29
+   ],
+   [
+    "草图4",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图10",
+    2,
+    2,
+    32
+   ],
+   [
+    "草图11",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图12",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图13",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图14",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图15",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图16",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图17",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图18",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图19",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图20",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图21",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图22",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图23",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图24",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图25",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图26",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图27",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图28",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图29",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图30",
+    3,
+    6,
+    27
+   ],
+   [
+    "草图32",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图36",
+    2,
+    1,
+    4
+   ],
+   [
+    "草图37",
+    3,
+    1,
+    2
+   ]
+  ],
+  "箱盖": [
+   [
+    "草图1",
+    2,
+    2,
+    9
+   ],
+   [
+    "草图2",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图3",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图4",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图5",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图6",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图7",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图8",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图9",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图10",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图11",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图12",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图13",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图14",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图15",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图16",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图17",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图18",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图19",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图20",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图21",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图22",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图23",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图24",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图25",
+    2,
+    0,
+    0
+   ]
+  ],
+  "高速轴": [
+   [
+    "草图1",
+    2,
+    22,
+    38
+   ],
+   [
+    "草图2",
+    2,
+    1,
+    6
+   ],
+   [
+    "草图3",
+    2,
+    0,
+    0
+   ]
+  ],
+  "中间轴": [
+   [
+    "草图1",
+    2,
+    29,
+    47
+   ],
+   [
+    "草图2",
+    2,
+    0,
+    4
+   ],
+   [
+    "草图3",
+    2,
+    0,
+    0
+   ]
+  ],
+  "低速轴": [
+   [
+    "草图1",
+    2,
+    24,
+    41
+   ],
+   [
+    "草图2",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图3",
+    2,
+    0,
+    0
+   ]
+  ],
+  "大齿轮2": [
+   [
+    "草图1",
+    3,
+    1,
+    2
+   ],
+   [
+    "草图2",
+    2,
+    1,
+    6
+   ],
+   [
+    "草图3",
+    3,
+    2,
+    3
+   ],
+   [
+    "草图4",
+    3,
+    2,
+    3
+   ],
+   [
+    "草图5",
+    3,
+    1,
+    2
+   ],
+   [
+    "草图6",
+    3,
+    1,
+    2
+   ],
+   [
+    "草图7",
+    2,
+    4,
+    4
+   ],
+   [
+    "草图8",
+    2,
+    0,
+    4
+   ]
+  ],
+  "大齿轮4": [
+   [
+    "草图1",
+    3,
+    1,
+    2
+   ],
+   [
+    "草图2",
+    2,
+    0,
+    4
+   ],
+   [
+    "草图3",
+    3,
+    2,
+    3
+   ],
+   [
+    "草图4",
+    3,
+    2,
+    3
+   ],
+   [
+    "草图5",
+    3,
+    1,
+    2
+   ],
+   [
+    "草图6",
+    3,
+    1,
+    2
+   ],
+   [
+    "草图7",
+    2,
+    4,
+    4
+   ],
+   [
+    "草图8",
+    2,
+    0,
+    4
+   ]
+  ],
+  "透盖80": [
+   [
+    "草图1",
+    2,
+    0,
+    2
+   ],
+   [
+    "草图2",
+    2,
+    4,
+    4
+   ],
+   [
+    "草图3",
+    2,
+    0,
+    4
+   ]
+  ],
+  "透盖100": [
+   [
+    "草图1",
+    2,
+    0,
+    8
+   ],
+   [
+    "草图2",
+    2,
+    4,
+    4
+   ],
+   [
+    "草图3",
+    2,
+    0,
+    4
+   ]
+  ],
+  "闷盖80": [
+   [
+    "草图1",
+    2,
+    0,
+    3
+   ],
+   [
+    "草图2",
+    2,
+    4,
+    4
+   ],
+   [
+    "草图3",
+    2,
+    0,
+    4
+   ]
+  ],
+  "闷盖85": [
+   [
+    "草图1",
+    2,
+    0,
+    3
+   ],
+   [
+    "草图2",
+    2,
+    4,
+    4
+   ],
+   [
+    "草图3",
+    2,
+    0,
+    4
+   ]
+  ],
+  "闷盖100": [
+   [
+    "草图1",
+    2,
+    0,
+    4
+   ],
+   [
+    "草图2",
+    2,
+    4,
+    4
+   ],
+   [
+    "草图3",
+    2,
+    0,
+    4
+   ]
+  ],
+  "挡油环80": [
+   [
+    "草图1",
+    2,
+    0,
+    2
+   ]
+  ],
+  "视孔盖": [
+   [
+    "草图1",
+    2,
+    0,
+    0
+   ],
+   [
+    "草图2",
+    2,
+    4,
+    4
+   ]
+  ],
+  "油标M16": [
+   [
+    "草图1",
+    2,
+    0,
+    3
+   ]
+  ]
+ }
+}

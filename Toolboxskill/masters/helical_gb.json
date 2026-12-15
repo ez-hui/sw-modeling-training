@@ -1,0 +1,48 @@
+{
+  "id": "helical_gb",
+  "name": "GB 斜齿轮",
+  "master": "C:/SOLIDWORKS Data/browser/GB/power transmission/gears\\helical gear_3_gb.sldprt",
+  "fields": {
+    "module": {
+      "var": "Pitch@HoldingSke",
+      "kind": "dimension",
+      "label": "模数（写入径节的倒数）"
+    },
+    "teeth": {
+      "var": "Num_teeth@HoldingSke",
+      "kind": "dimension",
+      "label": "齿数"
+    },
+    "pressure_angle": {
+      "var": "Ap@HoldingSke",
+      "kind": "dimension",
+      "label": "压力角"
+    },
+    "helix_angle": {
+      "var": "Helix_angle@HoldingSke",
+      "kind": "dimension",
+      "label": "螺旋角"
+    },
+    "face_width": {
+      "var": "Width@HoldingSke",
+      "kind": "dimension",
+      "label": "齿宽"
+    },
+    "shift": {
+      "var": "shift",
+      "kind": "param",
+      "label": "变位系数（不写=0）"
+    }
+  },
+  "pattern": null,
+  "lock_equations": [],
+  "native_ok": [
+    "齿形（左右旋两套阵列）",
+    "毂",
+    "孔",
+    "键槽"
+  ],
+  "note": "输入全是草图尺寸（Pitch/Helix_angle/Width/Num_teeth/Show_teeth），其中 Helix_angle 与 Num_teeth/Show_teeth 是角度型，必须写弧度；齿数还要同步 Show_teeth。变位需同时改 4 条方程（含把螺旋线改为按分度圆算），否则扫掠路径会被带偏、齿切不出来。阵列数量完全由方程链驱动（Show_teeth→Num_teeth1/2→Num_teeth@TeethCuts），不要手动改 TotalInstances，也不要删这些方程。",
+  "teeth_alias": "Show_teeth@HoldingSke",
+  "note_shift": "变位补丁（原取自 Toolbox 母版方程）因许可原因不随包分发；如需要请在本机用 --probe 自行核对母版方程。"
+}

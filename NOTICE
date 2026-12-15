@@ -1,0 +1,48 @@
+NOTICE
+
+sw-modeling-training（SolidWorks 建模经验包）
+Copyright (c) 2026 sw-modeling-training contributors
+Licensed under the MIT License — see LICENSE.
+
+发布合规与来源声明
+------------------
+1) 本经验包（分发物）不包含任何第三方代码，不镜像、不打包、不改编他人的 skill 或源码。
+
+2) 可选底座（不随包分发，运行时由用户自行安装）：
+   - 名称：solidworks-automation
+   - 许可：MIT License；Copyright (c) 2026 SolidWorks Automation Skill Contributors
+   - 仓库：https://github.com/wzyn20051216/solidworks-automation-skill
+   - 关系：本包只提供名称、用途、原始仓库链接与安装步骤（tools/install_guide.py / SKILL.md §-3）；
+     用户安装后，经验包脚本通过其公开入口调用（COM 驱动脚本）。包内不含其代码。
+
+3) SolidWorks Toolbox 数据：
+   - SolidWorks / SolidWorks Toolbox / SolidWorks API 的商标与版权归
+     Dassault Systèmes SolidWorks Corporation 所有。
+   - 本包**不包含**任何 Toolbox 母版零件（*.sldprt）、数据库文件或从母版导出的方程/参数原文转储。
+     发布前已删除 Toolboxskill/masters 下的 *.raw.txt 转储与取自母版方程的斜齿轮变位补丁
+     （shift_patches）；仅保留自行整理的字段名映射（masters/*.json，纯接口元数据）。
+     发布前又复查并清理了文档/脚本注释中复述母版方程原文或明细的段落：
+     Toolboxskill/references/10-参数映射.md、40-五类齿轮映射.md、20-坑清单.md、30-能力边界.md
+     及 Toolboxskill/SKILL.md 已改写为「字段名/含义/写入方式 + 行为结论 + 实测数值」，不再转录母版方程；
+     需要核对母版方程请在用户本机用 `--probe` 自行查看。
+   - Toolboxskill 的脚本仅在你自己电脑上已授权的 SolidWorks 安装上读取/驱动标准件库；
+     运行前请确认你有权在其上操作。
+
+4) 图像与图纸素材：
+   - 发布前已移除所有非原创图片：教材/图集扫描页（原 case-001 drawing.jpg）与第三方渲染图
+     （原 case-006 reference/*.png）；案例只保留自行整理的参数表、文字与自测脚本。
+   - 文中提及的《机械零件图》《最新标准机械图图集》等仅为出处引用，不包含其版面或图像内容。
+   - Toolboxskill/evidence 下的 PNG 为作者本机 SolidWorks 生成的自有模型截图。
+
+5) 隐私与可移植：
+   - 已移除本机绝对路径与用户名，改为 out/、samples/ 等相对占位或通用占位（如 C:/SOLIDWORKS Data 为 SolidWorks 默认路径）。
+   - tools/sw_paths.json 为运行时缓存（由 sw_bootstrap 自动生成）；不随发布包分发，
+     .gitignore 已忽略（示例见 tools/sw_paths.example.json）。发布包内文本已复检无本机绝对路径/用户名。
+
+6) 可选运行依赖（需用户自行 pip 安装，本包不随附二进制）：
+   - Python 3.10+；pywin32（Python Software Foundation License）
+   - psutil（BSD-3-Clause，仅案例 demo 的对话框自动确认辅助用到）
+   - Pillow（HPND，截图转换时可选）
+   - SolidWorks 本体与 API 为商业软件，不包含在本包内。
+
+本包中的设计规则、检查脚本、案例文档为原创，按 MIT 许可发布；仅供参考，不构成工程安全承诺。

@@ -1,0 +1,913 @@
+{
+ "schema": "sw-modeling-training/3",
+ "repository": "https://github.com/ez-hui/sw-modeling-training",
+ "updated": "2026-12-15",
+ "language_neutral": true,
+ "entrypoint": "SKILL.md",
+ "load_policy": "任何建模任务第一动作：读 SKILL.md §-1 开工门并输出「开工卡」（对称性判定 / 落笔点 / 主基准），再读 SKILL.md §0 八要则；每个草图在 with 块内调用 tools/sketch_guard.require_defined() 通过才退出。其余按 task 字段定位 1 个 reference 或 1 个 case；不要全量加载。 判 L0 时按 references/90-L0指令单模式.md 输出指令单。",
+ "notes": "全部为纯 Markdown/JSON/Python，不含任何模型专用提示词或工具绑定；DSH / Kimi / GPT / Codex / Claude 读到的是同一套结论。",
+ "environment": {
+  "solidworks": "2025 SP0.0 (Revision 33.0.0)",
+  "exe": "SLDWORKS.exe（按本机 SolidWorks 安装路径）",
+  "toolbox_data": "本机 SolidWorks Toolbox 数据库（默认 C:/SOLIDWORKS Data/browser；不随包分发）",
+  "python": "3.13.14 (pywin32 312, Pillow)",
+  "api_skill": "solidworks-automation（可选底座，用户自行安装）"
+ },
+ "first_rule": {
+  "rule": "一切尺寸来自图纸；图纸没标的一个都不加",
+  "on_conflict": "停下 -> 指出冲突两条并给计算 -> 截图红框标注 -> 给建议值 -> 等确认",
+  "ref": "references/00-图纸校验.md",
+  "forbid": [
+   "编造未标注的 R/C",
+   "套用上一个零件的特征表",
+   "打点离散渐开线",
+   "改 Toolbox 库文件"
+  ]
+ },
+ "references": [
+  {
+   "file": "references/05-设计原则.md",
+   "topic": "机械设计四项基本要求 + 每条判据 + 特征铁律 + 自查表 + 已犯错误清单",
+   "priority": "first"
+  },
+  {
+   "id": "00",
+   "file": "references/00-图纸校验.md",
+   "task": "建模前校验图纸 / 发现数据矛盾要反馈 / 截图标注流程",
+   "tokens": "~1.5k"
+  },
+  {
+   "id": "10",
+   "file": "references/10-齿轮方程式.md",
+   "task": "齿轮渐开线方程式 / 齿槽轮廓 / 齿根圆滑过渡 / 切除方向 / 齿面验证",
+   "tokens": "~3k"
+  },
+  {
+   "id": "20",
+   "file": "references/20-坑清单.md",
+   "task": "报错、特征返回 None、API 找不到成员、保存失败",
+   "tokens": "~4k",
+   "topic": "报错、特征返回 None、API 找不到成员、保存失败；§H 装配与整机（ArrayData 需 VARIANT、旋转转置、凸台/切除方向相反、Cut4 26 参、Add 返回索引、共线顶点、毛坯到 da、对称草图）"
+  },
+  {
+   "id": "30",
+   "file": "references/30-通用顺序.md",
+   "task": "盘类/齿轮完整建模顺序与每步判据",
+   "tokens": "~2.5k"
+  },
+  {
+   "id": "40",
+   "file": "references/40-Toolbox路线.md",
+   "task": "Toolbox 标准件能不能用 / 为什么 API 改不动 / 人工步骤",
+   "tokens": "~1k"
+  },
+  {
+   "id": "50",
+   "file": "references/50-斜齿轮.md",
+   "task": "斜齿轮端面参数 / 公法线校验 / 螺旋面方案 / 螺旋相关API全部失败的清单"
+  },
+  {
+   "id": "60",
+   "file": "references/60-箱体类零件.md",
+   "task": "箱体/壳体类零件的通用建模：六功能拆解（容纳支撑/密封/介质维护/装配定位/检修/成型工艺）、从内部件到尺寸的推导链、自查表、按功能归类的错误。减速器仅作样本",
+   "tokens": "~2.5k",
+   "key_idea": "每个特征都要答得上服务哪件事；尺寸一律从零件参数重算，不抄样本",
+   "scope": "通用壳体类；减速器样本见 case-006",
+   "topic": "箱体/壳体类零件通用建模：六功能拆解、尺寸推导链、自查表；§9 整机实建（凸缘双环/座孔到内腔/凸缘与座端面平齐/筋先于座孔 + 弧形顶三点定圆）"
+  },
+  {
+   "id": "70",
+   "file": "references/70-减速器型式与设计.md",
+   "task": "减速器型式总表（单级/展开/同轴/分流/三级/锥齿/圆锥圆柱/蜗杆/行星）、箱体随型式怎么变、通用设计流程、箱体参数表、换型式改动清单"
+  },
+  {
+   "file": "references/75-箱体细节与校核.md",
+   "topic": "油池深度与油面、螺栓边距表、拔模1:20与圆角分档、附件清单、四项校核",
+   "priority": "normal"
+  },
+  {
+   "file": "references/62-箱体实例剖析.md",
+   "topic": "完整二级减速器箱体 341 面：37 个特征的真实顺序、6 次镜向、HoleWzd 螺纹孔、倒角紧跟凸台、多轮廓切除",
+   "priority": "high"
+  },
+  {
+   "file": "references/80-轴的结构设计.md",
+   "topic": "轴=一次旋转成形（16 段阶梯轮廓）、键槽 5 段轮廓、轴肩圆角与端部倒角、每段职责",
+   "priority": "high"
+  },
+  {
+   "file": "references/85-装配组织.md",
+   "topic": "43 次插入+43 阵列=150 实例、子装配、配合顺序；§8 纯变换定位（VARIANT+转置）、§9 齿轮相位与联轴器键槽 −71.8°、§10 干涉四档判据（单处>1万必错）",
+   "priority": "high"
+  },
+  {
+   "id": "12",
+   "file": "references/12-草图原点基准与全定义.md",
+   "task": "草图为什么必须从原点起 / 怎么做到全定义 / 现有 API / 审计闸门 / 伪定义清单",
+   "tokens": "~4k",
+   "priority": "first"
+  },
+  {
+   "id": "13",
+   "file": "references/13-对称特征镜像与阵列.md",
+   "task": "对称特征：草图镜像/线性阵列/圆周阵列优先，特征镜像/阵列次选；API 实测写法、坑与验收",
+   "tokens": "~3k"
+  },
+  {
+   "id": "14",
+   "file": "references/14-倾斜基准面与斜凸台.md",
+   "task": "倾斜基准面（基准面+基准轴+夹角 / 偏置轴）与斜凸台、斜孔（油标尺凸台类）的 API 写法、位姿核对与实测",
+   "tokens": "~2.5k"
+  },
+  {
+   "id": "15",
+   "file": "references/15-几何功能体检与防漏检.md",
+   "task": "防漏检三闸门：每特征预期体积断言 + 保存前网格自检 + 交付前 sketch_audit/geometry_audit spec 网格空气/固体采样；v5 vs v8 实测",
+   "tokens": "~3.5k"
+  },
+  {
+   "id": "16",
+   "file": "references/16-拉伸类型与斜凸台练习.md",
+   "task": "斜基准面多形状斜凸台（圆/方/腰形/六边形、30°/45°）与拉伸凸台/切除终止类型（UpToBody/UpToNext/UpToSurface/UpToSelection/Offset/MidPlane/ThroughAll/ThroughNext/ThroughAllBoth）实测、选型表与坑",
+   "tokens": "~4k"
+  },
+  {
+   "id": "16",
+   "file": "references/16-拉伸类型与斜凸台练习.md",
+   "task": "斜基准面多形状斜凸台（圆/方/腰形/六边形、30°/45°）与拉伸凸台/切除终止类型（UpToBody/UpToNext/UpToSurface/UpToSelection/Offset/MidPlane/ThroughAll/ThroughNext/ThroughAllBoth）实测、选型表与坑",
+   "tokens": "~4k"
+  },
+  {
+   "id": "90",
+   "file": "references/90-L0指令单模式.md",
+   "task": "L0 指令单模式：没 SW / 没 Python / 用户选择手工时，输出的六段建模指令单（开工卡→特征表→逐步操作→自检→坑）",
+   "priority": "fallback"
+  }
+ ],
+ "cases": [
+  {
+   "id": "case-010",
+   "name": "草图全定义审计 · 二级减速器整机翻车复盘（81 张草图仅 2 张全定义）",
+   "family": "sketch-quality",
+   "status": "recorded",
+   "record": "cases/case-010-草图全定义审计/README.md",
+   "evidence": "cases/case-010-草图全定义审计/audit-before.json",
+   "result": {
+    "parts": 13,
+    "sketches": 81,
+    "fully_defined": 2,
+    "zero_constraint": 50,
+    "first_sketch_from_origin": 1
+   },
+   "reference": "3.二级直齿圆柱齿轮减速器/箱体.SLDPRT：27 张草图，24 张全定义",
+   "lessons": [
+    "『算绝对坐标直接连线』= 0 尺寸 0 关系，状态永远 2",
+    "驱动层 sw_sketch_quality.py 早有 inspect/fully_define，没读就没用上",
+    "没有机器闸门时，文档里写过的纪律等于不存在",
+    "对称闭合图形用 CreateCenterRectangle(0,0,…) 直接全定义（2 尺寸+9 关系+2 构造对角线）",
+    "尺寸要在草图编辑态内标完再退出，不能画完就拉伸"
+   ]
+  },
+  {
+   "id": "case-009",
+   "name": "二级展开式直齿圆柱齿轮减速器 · 整机（箱座+箱盖+轴系+标准件，34 实例）",
+   "family": "gearbox-whole-machine",
+   "status": "delivered",
+   "record": "cases/case-009-二级减速器整机/README.md",
+   "params_file": "cases/case-009-二级减速器整机/params.json",
+   "scripts": [
+    "cases/case-009-二级减速器整机/partlib.py",
+    "cases/case-009-二级减速器整机/gb.py",
+    "build_box.py",
+    "build_cover2.py",
+    "build_shafts.py",
+    "build_caps.py",
+    "build_gauge.py",
+    "build_asm2.py"
+   ],
+   "params": {
+    "a1": 125,
+    "a2": 135,
+    "gears": "m2 z28/z97 b60/55；m2.5 z26/z82 b75/70",
+    "cavity": "172 x 415 x 255（-140…+115）",
+    "wall": 8,
+    "floor": 20,
+    "center_height": 160,
+    "bores": "φ80/85/100，深 31/32/34",
+    "cover": "弧形顶 R366.7、顶点 140"
+   },
+   "result": {
+    "instances": 34,
+    "interference_items": 40,
+    "interference_mm3": 5842,
+    "note": "0.07% 体积，全部 A/B/C 档配合面级；四个 D 档错误已修"
+   },
+   "traps": [
+    "剖分面凸缘必须做环，整块拉伸会填实内腔顶 → 10 万 mm³ 干涉",
+    "座孔必须切到内腔壁（差 8mm 就把轴承埋进墙）",
+    "剖分面凸缘 X 端面不得超出最浅轴承座端面",
+    "加强筋必须在座孔之前，且与壁重叠 4mm",
+    "端盖止口直径 = 座孔直径，D4=D−12 会切轴承保持架",
+    "三根轴轴承跨距必须一致，否则箱体无解"
+   ],
+   "usage_note": "改 params.json 重跑即可换中心距/齿轮；顺序与判据见 references/60 §9、references/85 §8-10"
+  },
+  {
+   "id": "case-006",
+   "name": "减速器箱体 / 箱盖 / ZLY112 整机（学习样本，未重建）",
+   "family": "gearbox-housing",
+   "status": "reference",
+   "record": "references/60-箱体类零件.md",
+   "samples": [
+    "（学习用样本模型，原文件不随包分发）"
+   ],
+   "measured": {
+    "box": {
+     "bbox_mm": [
+      533,
+      159,
+      222
+     ],
+     "features": 29,
+     "faces": 93,
+     "bearing_saddles": 6,
+     "bulkheads": 2
+    },
+    "cover": {
+     "bbox_mm": [
+      530,
+      135,
+      200
+     ],
+     "features": 16,
+     "faces": 67,
+     "note": "拉伸-薄壁做壁厚"
+    },
+    "assembly": {
+     "bbox_mm": [
+      215,
+      265,
+      418
+     ],
+     "features": 138,
+     "faces": 1279,
+     "stages": 3,
+     "note": "单体实心外观件，内腔未挖，非装配体"
+    }
+   },
+   "usage_note": "样本仅用于认特征形状；箱体方法见 references/60（通用壳体类，不限于减速器）；ZLY112 为实心单体外观件，禁止照抄",
+   "note_removed": "原参考图片（第三方渲染图）因版权原因已从包中移除"
+  },
+  {
+   "id": "case-005",
+   "part_no": "LJT01.02",
+   "name": "圆柱斜齿轮（直齿版，螺旋未实现）",
+   "family": "helical-gear-disc",
+   "status": "partial",
+   "build_script": "cases/case-005-斜齿轮LJT01.02/build_gear2.py",
+   "record": "cases/case-005-斜齿轮LJT01.02/README.md",
+   "params": {
+    "mn": 2,
+    "z": 63,
+    "beta": 12,
+    "alphan": 20,
+    "xn": -0.33,
+    "b": 35,
+    "hub_len": 43,
+    "rim_in": 110,
+    "hub_od": 56,
+    "web_t": 8,
+    "bore": 40,
+    "key": "12 x 3.3",
+    "holes": "6 x phi17 @ phi83",
+    "chamfer": 1
+   },
+   "result": {
+    "faces": 524,
+    "bbox_mm": [
+     131.47,
+     131.48,
+     43.0
+    ],
+    "teeth_faces": "63 齿顶 + 63 齿根 + 126 渐开线面",
+    "w7_check": "39.8058 与图纸一致"
+   },
+   "blocker": "β=12° 螺旋：InsertHelix/CreateSpline/InsertCutBlend/TwistAngle 在本机 COM 下全部失败，详见 references/50"
+  },
+  {
+   "id": "case-004",
+   "part_no": "LJT01.01",
+   "name": "圆柱直齿轮 · 方程式渐开线 v2（交付版）",
+   "family": "gear-disc",
+   "status": "delivered",
+   "supersedes": "case-002",
+   "method": "equation_spline_involute + radial_root_line",
+   "build_script": "cases/case-004-齿轮方程式v2/build_gear_eq2.py",
+   "verify_script": "cases/case-004-齿轮方程式v2/verify_v2.py",
+   "drawing": "out\\1\\最新标准机械图图集_06.png",
+   "outputs": {
+    "sldprt": "out/case-004\\方程式.SLDPRT",
+    "step": "out/case-004\\方程式.STEP",
+    "preview": "out/case-004\\preview\\方程式v2_isometric.png",
+    "root_arc_zoom": "out/case-004\\齿根过渡_放大.png"
+   },
+   "params": {
+    "m": 2,
+    "z": 29,
+    "alpha": 20,
+    "face_width": 15,
+    "total_length": 25,
+    "hub_d": 42,
+    "bore_d": 25,
+    "keyway": "8 x 3.3",
+    "chamfer": 2,
+    "hub_fillet": 3,
+    "da": 62,
+    "df": 53,
+    "db": 54.502,
+    "w4": 21.48
+   },
+   "result": {
+    "faces": 243,
+    "faces_per_tooth": 8.38,
+    "volume_mm3": 39664.92,
+    "bbox_mm": [
+     61.972,
+     61.889,
+     25.0
+    ],
+    "involute_faces": 58,
+    "checks_passed": "20/20",
+    "build_seconds": 54,
+    "root_slot_width_mm": 2.08,
+    "note": "齿根改径向直线后重出，槽底 2.08mm，与答案 1.75mm 同量级"
+   },
+   "features": [
+    "光坯_φ62x15",
+    "轮毂_φ42x10",
+    "倒角1(齿顶C2)",
+    "齿槽切除",
+    "基准轴1",
+    "齿槽阵列_29",
+    "内孔_φ25H7",
+    "键槽_8x3.3",
+    "倒角2(孔口C2)",
+    "圆角1(R3)"
+   ],
+   "record": "cases/case-004-齿轮方程式v2/README.md"
+  },
+  {
+   "id": "case-002",
+   "part_no": "LJT01.01",
+   "name": "圆柱直齿轮 · 方程式 v1（已被 case-004 取代）",
+   "status": "superseded",
+   "why": "齿根用了径向直线 + 独立 R0.5 圆角特征（图纸无依据），孔口漏 C2",
+   "build_script": "cases/case-002-齿轮方程式画法/build_gear_equation.py",
+   "record": "cases/case-002-齿轮方程式画法/README.md"
+  },
+  {
+   "id": "case-003",
+   "part_no": "LJT01.01",
+   "name": "Toolbox 标准件路线",
+   "status": "blocked",
+   "why": "设计表驱动，改方程式不生效；Toolbox 加载项无 COM 入口",
+   "record": "cases/case-003-齿轮模板画法/README.md",
+   "ref": "references/40-Toolbox路线.md"
+  },
+  {
+   "id": "case-001",
+   "name": "打点离散渐开线（反例）",
+   "status": "deprecated",
+   "why": "40 段/齿面 -> 每齿 90 面、齿面条纹，判不合格",
+   "record": "cases/case-001-齿轮LJT01.01/README.md"
+  },
+  {
+   "id": "case-008",
+   "name": "斜齿轮螺旋面（多截面放样切除）",
+   "family": "gear-helical",
+   "status": "ok",
+   "part": "LJT01.02 mn=2 z=63 β=12°左旋 xn=−0.33 b=35",
+   "deliverable": "模型/2/LJT01.02_圆柱斜齿轮_螺旋版.SLDPRT",
+   "script": "cases/case-008-斜齿轮螺旋面/build_helical_full.py",
+   "verified": "63 齿、da 131.495、齿根 61.2461、扭转 0.18910°/mm（设计 0.18909）、400 面、206876 mm³",
+   "notes": "InsertCutBlend3(False,False,False,1.0,0,0) 返回 VOID，只能看面数判成败；零件必须建在 +Z，InsertRefPlane 忽略负距离",
+   "record": "cases/case-008-斜齿轮螺旋面/README.md"
+  },
+  {
+   "id": "case-011",
+   "name": "对照案例：对称件（中心线过原点、尺寸对中心）正例 + 偏移/无中心线反例",
+   "family": "sketch-quality",
+   "status": "verified",
+   "record": "cases/case-011-对称件中心线过原点/README.md",
+   "demo": "cases/case-011-对称件中心线过原点/demo.py",
+   "result": {
+    "positive": "datum=center, 中心线=True, chain=0, guard OK",
+    "negative": [
+     "偏移矩形 → 原点无关+缺中心线+基准 mixed",
+     "对称矩形无中心线 → 缺过原点构造中心线"
+    ],
+    "audit": "_sym_ok OK；_sym_bad_offset / _sym_bad_nocenter FAIL"
+   },
+   "lessons": [
+    "对称件放中心的前提是有过原点中心线（构造对角线也算）",
+    "CreateCornerRectangle 不会生成构造对角线，要自己补中心线"
+   ]
+  },
+  {
+   "id": "case-012",
+   "name": "对照案例：非对称件（包络角点=原点起笔，尺寸并联）正例 + 串联尺寸链反例",
+   "family": "sketch-quality",
+   "status": "verified",
+   "record": "cases/case-012-非对称件角点起笔/README.md",
+   "demo": "cases/case-012-非对称件角点起笔/demo.py",
+   "result": {
+    "positive": "datum=point 左下角(0,0), chain=0, guard OK",
+    "negative": [
+     "0→120 与 120→200 串联 → 基准 mixed + 串联链 H向@(120,50)",
+     "AddDimension2 弹「修改」对话框 3 次，线程自动确认"
+    ],
+    "audit": "_asym_ok OK；_asym_bad_chain FAIL"
+   },
+   "lessons": [
+    "同方向尺寸首尾相接=串联；都从角点/基准线引出=并联",
+    "AddDimension2 弹模态框，无头脚本须后台线程点确定"
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "question": "CAD 出图（DWG）怎么生成",
+   "answer": "ezdxf 生成 DXF -> AutoCAD COM gen.cache EnsureDispatch + SaveAs 存 DWG",
+   "why": "COM 逐条画线在 2024/2025 动态代理下不稳定；DXF 可复现、可无头自查"
+  },
+  {
+   "question": "渐开线怎么画",
+   "answer": "CreateEquationSpline2 一条参数方程，禁止打点",
+   "why": "打点使齿面出现棱线；方程式每齿 2 个曲面"
+  },
+  {
+   "question": "齿根圆角怎么处理",
+   "answer": "草图内径向直线过渡（基圆点→齿根圆）+ 齿根弧，不加圆角特征",
+   "why": "图纸只写'圆滑过渡'未给 R；双相切大弧会把槽底撑宽近一倍（2.08→3.56），已废弃"
+  },
+  {
+   "question": "旋转角写变量还是数值",
+   "answer": "数值常量",
+   "why": "cos(\"phi\") 求值精度不足，端点合并不上，草图碎裂"
+  },
+  {
+   "question": "齿顶要不要外扩",
+   "answer": "ra+0.02",
+   "why": "贴着圆柱面切除会零厚度返回 None；Toolbox 用 +0.025"
+  },
+  {
+   "question": "切除 flip 方向",
+   "answer": "按轮廓绕向定，用体积判据兜底",
+   "why": "本轮廓逆时针需 flip=False；反了会把整个齿圈切掉"
+  },
+  {
+   "question": "斜齿轮的螺旋齿面怎么画",
+   "answer": "多截面放样切除：同一端面齿槽在 N 个高度按 θ(z)=b·tanβ/(d/2)·(z−z0)/b 旋转，InsertCutBlend3(False,False,False,1.0,0,0)，再圆周阵列",
+   "why": "InsertCutBlend 曾被误判为不可用（实为参数个数/类型错误，且返回 VOID）。N=5 弦高误差 0.0067mm，实测 LJT01.02 扭转 6.808°（设计 6.618°）。详见 references/50-斜齿轮.md §2.1"
+  },
+  {
+   "question": "Toolbox 能不能 API 改参",
+   "answer": "能：复制主零件 → 改方程 / 草图尺寸 → 重建。五类 GB 齿轮已验证，见 Toolboxskill/",
+   "why": "早期判死是因为拿库里的主零件当对象（被设计表锁死、且不许改库文件）；改为操作副本后用 IEquationMgr 写方程即可"
+  },
+  {
+   "question": "图纸 W 与 k 矛盾怎么办",
+   "answer": "停下报告 + 截图红框 + 按标准齿厚建，量 W4 复核",
+   "why": "W=21.48 只有 k=4 成立，k=3 是笔误"
+  },
+  {
+   "question": "建零件时 z 轴朝哪",
+   "answer": "一律 +Z（前视基准面为 z=0，实体向 +Z 长）",
+   "why": "InsertRefPlane 传负距离不报错，平面会落回 z=0；斜齿多截面放样会因此把 N 个截面叠在一起，静默失败"
+  },
+  {
+   "question": "如何校验 Toolbox 锥齿轮尺寸",
+   "answer": "da = m·z1 + 2·ha*·m·cosδ，ha* = 0.54+0.46(z2/z1)²；实测取顶点最大半径，容差 ±0.05",
+   "why": "主零件用 Gleason 变位齿顶，教材 ha*=1 的公式在 z1≠z2 时差 0.9~4.2mm，会把对的判成错的；bbox 比顶点小 0.02~0.04mm 也不能用"
+  },
+  {
+   "question": "建零件前先过什么",
+   "answer": "先过 references/05-设计原则.md 的四项基本要求（使用/经济/外观造型/环保）与自查表，再动手",
+   "why": "2026-12-03 箱体连错 10 处（座凸台占腔、法兰横穿座孔、加强筋立在腔内干涉齿轮、无圆角、草图无尺寸），全部是没按功能判据自检"
+  },
+  {
+   "question": "草图允许欠定义吗",
+   "answer": "不允许。草图必须完全定义（黑）才能拉伸/出件；判定 GetConstrainedStatus",
+   "why": "用坐标点画的草图全是绿色，改一个参数就漂移，装配对不上，别人也无法核对图纸尺寸"
+  },
+  {
+   "question": "整机（减速器）先从哪下手",
+   "answer": "先定三轴轴线与**轴向布局**（齿轮簇 X 区间、挡油环 12、轴承跨距统一），再算箱体；箱体先做主体/内腔/台阶，最后做轴承座",
+   "why": "2026-12 实例：先各画各的轴，三轴跨距 110/182/113，装不进同一个箱体，只能全部重排轴段"
+  },
+  {
+   "question": "箱体怎么避免十万级的干涉",
+   "answer": "四条：凸缘做双环、座孔切到内腔壁、凸缘 X 端面 ≤ 最浅座端面、加强筋先于座孔",
+   "why": "这四条每违反一条就是 3 万~15 万 mm³，且都表现为「零件都对、装一起就错」，看单个零件查不出来"
+  },
+  {
+   "question": "装配用配合还是坐标变换",
+   "answer": "首次落地用坐标变换（place() + 干涉检查）；定版再补配合",
+   "why": "34 件 × 3 个配合 = 100+ 个配合，调试比算坐标慢一个量级；坐标法还能逐件读回包围盒自查"
+  },
+  {
+   "question": "干涉检查多少才算过关",
+   "answer": "单处 > 10 000 mm³ 一律算错；A/B/C 档（配合面、零侧隙、相位角）可以按文档说明",
+   "why": "本轮四个结构性错误全在 5 万~15 万；修完只剩 5 842 mm³ / 40 处，都是配合面级"
+  },
+  {
+   "question": "草图从哪里起笔",
+   "answer": "第一笔落 (0,0)；轴类取轴线端点，箱体取底面中点，盘类取孔心",
+   "why": "2026-12 整机：13 件 81 张草图，首图含原点仅 1 件；坐标全用绝对值 → 50 张零约束，改一个参数整张漂移"
+  },
+  {
+   "question": "怎么保证\"全定义\"不是靠肉眼",
+   "answer": "交付前必跑 tools/sketch_audit.py，四条阈值全过（全定义率 100%、零约束 0、首图含原点、Fix 0）",
+   "why": "蓝/黑在小图与截图里几乎同色；本次没跑审计，13 件全部不合格都没发现"
+  },
+  {
+   "question": "驱动层和自己写脚本的关系",
+   "answer": "开工先 ls 驱动层 scripts/，优先复用现成模块（sw_sketch_quality / sw_measure / sw_review 等）",
+   "why": "本次重写坐标画线，完全绕过了已有的 inspect_sketch + fully_define_sketch，白踩 81 张草图"
+  },
+  {
+   "question": "对称特征能否用草图镜像/阵列或特征镜像/阵列减少步骤、简化设计树",
+   "answer": "按第 7 要则：先草图镜像/线性阵列/圆周阵列（最优先），跨面才用特征镜像/阵列（考虑操作）；镜像/阵列后仍须 guard + 孔位/体积核对 + audit",
+   "why": "测试箱座1 47→19 草图，几何完全一致；逐个孔独立建既冗长又易漏；但少特征不能少检查，需防阵列方向/中心/重复尺寸坑"
+  },
+  {
+   "question": "镜像/阵列后发现多余的对称特征（旧训练箱体遗留的 2 个 φ8 定位销孔）怎么处理",
+   "answer": "删源特征整条（不是跳过阵列实例），重新走全流程重建并复核过定义；经验包第7要则增加「先确认源特征有功能依据」",
+   "why": "镜像/阵列只复制不判断，会把一个多余孔变成规整的一对；v3 删除后两孔同时消失，体积 +1206.37、面数 109→107，audit 18/18 仍全绿"
+  },
+  {
+   "question": "能不能建倾斜基准面来做斜凸台（油标尺凸台类）",
+   "answer": "能：基准面+基准轴+夹角（InsertRefPlane 16/4）建倾斜面，基准轴用两基准面交线或偏置面控制位置；斜面上画草图后沿法向拉凸台/切孔，走 guard + audit 验证。已封装为 tools/sw_datum.py 并写入 references/14",
+   "why": "实测 30° 斜面+斜凸台+斜孔 3/3 草图全定义、audit 0 问题；以前只有平移基准面写法，斜凸台类特征现在有稳定套路"
+  },
+  {
+   "question": "测试箱座1 剩余特征（加强筋/回油沟/油标尺斜凸台+孔/放油孔）怎么补齐",
+   "answer": "按第7要则：加强筋6×=草图镜像+线性阵列(1特征)、回油沟2×=草图镜像(1特征)；油标尺斜凸台用30°倾斜基准面(基准面+轴+夹角)+凸台φ30×12+斜孔φ16×28；放油孔φ16.5@(-45,-122)在短壁",
+   "why": "箱座完整化：脚本 v4 实测 23/23 草图全定义、过定义0、audit退出0；体积5,900,941.7、170面；同时修了 sw_symmetry.sketch_mirror 首个实体选择 append 的坑"
+  },
+  {
+   "question": "测试箱座1 剩余特征（加强筋/回油沟/油标尺斜凸台+孔/放油孔）怎么补齐",
+   "answer": "按第7要则：加强筋6×=草图镜像+线性阵列(1特征)、回油沟2×=草图镜像(1特征)；油标尺斜凸台用30°倾斜基准面(基准面+轴+夹角)+凸台φ30×12+斜孔φ16×28；放油孔φ16.5@(-45,-122)在短壁",
+   "why": "箱座完整化：脚本 v4 实测 23/23 草图全定义、过定义0、audit退出0；体积5,900,941.7、170面；同时修了 sw_symmetry.sketch_mirror 首个实体选择 append 的坑"
+  },
+  {
+   "question": "油标尺斜凸台与放油孔的位置/尺寸怎么定，箱体经验包要不要更新",
+   "answer": "油标尺凸台放短端壁中部（X=0、Z=-70，30°外倾 φ30×12、斜孔φ16深28），放油孔放中线底部（X=0、Z=-122，φ16.5深30）；按壁厚/孔深公式校验；经验包 references/14 增壁厚/孔深公式与 v5 案例，references/60 增 §10 完整箱座清单与顺序，SKILL/index 同步",
+   "why": "符合「位置一般在中部」的习惯；公式保证斜凸台不穿腔、斜孔全截面入腔、单实体；v5 实测 23 草图全定义、audit 23/23 退出码 0、体积 5,900,941.1、170 面"
+  },
+  {
+   "question": "加强筋贯穿轴承座/座孔、斜凸台没选成形到一个实体；审计为什么没发现、怎么补救",
+   "answer": "加强筋只做到座凸台底缘（顶 Z=-(R-5)，高145-R，3座各1特征，start_offset）；斜凸台改用 UpToBody=7 成形到实体；新增 tools/geometry_audit.py（实体数=1 + 座孔贯通射线 + 体积/bbox/面数）作为交付前第二道闸门，配合 sketch_audit 双审计；references/14/20/60、SKILL、PROMPT_PACK、README、index 全部更新同步",
+   "why": "草图审计只查约束，不看几何功能；v5 坏模型 23 草图全绿却填死三个座孔（几何体检 3/3 射线命中 FAIL）；v7 修正后 25 草图全定义、几何体检 3/3 贯通、单实体 139 面 5,872,411.7 mm³ 全过"
+  },
+  {
+   "question": "斜台凸台必须是「成形到实体」不是给定深度；前面加强筋填死座孔草图审计漏检，怎么保证以后不再漏检",
+   "answer": "① 斜凸台保持 UpToBody=7（选草图 mark0 + SOLIDBODY mark1），v8 从头重建确认 +8510 mm³、楔形收口点实心；② 防漏检三闸门：每特征预期体积断言、保存前 functional_self_check（网格空气/固体采样，不通过不保存）、交付前 sketch_audit + geometry_audit（v2 面三角网格点内外采样，旁挂 测试箱座1.audit.json）+ 截图目检；经验包新增 references/15，geometry_audit/SKILL/14/20/60/README/PROMPT_PACK 同步",
+   "why": "v7/v8 实测：139 面/5,872,411.7 mm³；v8 自检空气被堵 0 固体点缺 0；同规格下 v5 坏模型被查出面 170≠139、空气被堵 24、固体缺 1（楔形点），证明以后同类大问题会在构建保存前/交付前被拦住"
+  },
+  {
+   "question": "斜凸台/倾斜基准面要加强，拉伸凸台与切除不能只会给定深度，各种终止类型什么场景用什么",
+   "answer": "建成三件练习：练习01 斜基准面+多形状斜凸台（30° 圆/方/腰形/六边形 + 45° 圆+斜孔，全部 UpToBody 收口）；练习02 凸台 8 类终止（Blind/UpToNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/MidPlane/双向）；练习03 切除 9 类（Blind/ThroughAll/ThroughNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/ThroughAllBoth/MidPlane）。新增 tools/sw_extrude.py 封装与 references/16 选型表，SKILL 升为八要则（第8要则），index/README/PROMPT_PACK/references 同步；三处 sync_all 差异 0",
+   "why": "实测坑：负偏距失效、mark1 目标、MidPlane D1 总深、ThroughAllBoth 须 sd=False T1=1 T2=1、UpToVertex/顶点目标本机 API 失败、单实体 cut UpToBody 只停第一面、OffsetReverse 方向；三件 30 草图全定义、过定义0、体积/网格点验证全过"
+  },
+  {
+   "question": "斜凸台/倾斜基准面要加强，拉伸凸台与切除不能只会给定深度，各种终止类型什么场景用什么",
+   "answer": "建成三件练习：练习01 斜基准面+多形状斜凸台（30° 圆/方/腰形/六边形 + 45° 圆+斜孔，全部 UpToBody 收口）；练习02 凸台 8 类终止（Blind/UpToNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/MidPlane/双向）；练习03 切除 9 类（Blind/ThroughAll/ThroughNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/ThroughAllBoth/MidPlane）。新增 tools/sw_extrude.py 封装与 references/16 选型表，SKILL 升为八要则（第8要则），index/README/PROMPT_PACK/references 同步；三处 sync_all 差异 0",
+   "why": "实测坑：负偏距失效、mark1 目标、MidPlane D1 总深、ThroughAllBoth 须 sd=False T1=1 T2=1、UpToVertex/顶点目标本机 API 失败、单实体 cut UpToBody 只停第一面、OffsetReverse 方向；三件 30 草图全定义、过定义0、体积/网格点验证全过"
+  },
+  {
+   "question": "如何提升经验包对拉伸/切除类型的使用能力，避免油塞孔/油标尺孔做错（要么平直打孔/死板盲深，要么斜凸台盲拉）",
+   "answer": "在已有第8要则/ref16/sw_extrude 基础上加两层机制：① 终止类型决策卡（每个凸台/切除前写一行场景→选用→目标→若Blind说明原因/公式→校验，提供 recommend_end_condition 场景速查）；② 油路孔专项规则：穿壁入腔孔首选 through_next（自动穿凸台+壁止于内壁，实测练习04 斜油孔 -4672/直壁油塞孔 -1711，免除盲深公式拍数），真正盲孔才 blind+标准深度，且所有油路/功能孔强制进 .audit.json air_cylinders + 保存前自检/geometry_audit。新增 练习04_油路孔_ThroughNext.SLDPRT，SKILL/ref16/PROMPT_PACK/index 同步。",
+   "why": "用户痛点：经验包不会用终止类型 → 油塞孔要么直孔要么盲深撞运气。通过‘场景优先用几何收口（ThroughNext/UpToBody）’+‘决策卡强制写明理由’+‘网格空气圆柱自动验收’，把深度试错变成几何自动终止，可显著降低建模错误率；练习04 5 草图全定义、13/13 网格点通过。"
+  },
+  {
+   "question": "发布前对比：仅 solidworks-automation 与 经验包+底座 各建齿轮/箱座，并验证经验包能否调用 Toolbox 库；底座是否最新",
+   "answer": "底座 v2.2.0 即 GitHub 最新；完成 A/B 对比（齿轮、箱座、Toolbox 齿轮），模型/截图分类放 对比实验；结论：底座能出形状但油孔被凸台堵住且草审计/几何体检 FAIL，经验包侧双审计 PASS、Toolboxskill 成功驱动 spur gear_am.sldprt 生成 m2/z29/b15 齿轮并验证 da=62；报告入 评测/发布前对比实验.md，三处同步发布包",
+   "why": "A 齿轮 1016 段弦线 0 约束 1018 面；B 方程式 20/20 验证 + Toolbox 124 面可用；箱座 A 油标尺孔只切 8mm 壁、凸台外段实心（几何体检 11/30 堵）而 B UpToBody+ThroughNext 双审计绿；证明经验包发布前具备可验证交付能力"
+  },
+  {
+   "question": "为了发布卖点，再做几组两两对比建模（除箱座/齿轮外）",
+   "answer": "新增扩展对比 3 组：端盖（对称法兰+4×PCD 孔）、斜油路块（30° 斜凸台+斜孔）、对称多孔板（2×2 孔组）；A 仅底座、B 经验包+底座；模型/截图入 对比实验\\扩展对比\\01~03 各自两组文件夹",
+   "why": "端盖/多孔板几何一致但 A sketch_audit FAIL（缺过原点中心线）B OK；斜油路块 A 退化为水平凸台+直孔、geo FAIL（bbox/斜孔轴线/环侧点），B sw_datum 30°斜面 + UpToBody + ThroughNext geo PASS；证明经验包卖点在可审计性与难特征封装"
+  }
+ ],
+ "tools": {
+  "gearbox_sizing": {
+   "file": "tools/gearbox_sizing.py",
+   "usage": "python gearbox_sizing.py 或 from gearbox_sizing import size_gearbox",
+   "input": "中心距 a、齿轮齿顶半径列表、轴承[D,B]、轴径",
+   "output": "壁厚/法兰/地脚/轴承座/内腔/油池/螺栓规格/销/数量"
+  },
+  "sketch_audit": {
+   "file": "tools/sketch_audit.py",
+   "usage": "python tools/sketch_audit.py \"<目录或SLDPRT>\" [--json out.json] [--min-defined 1.0]",
+   "input": "零件目录或若干 .SLDPRT",
+   "output": "每件：草图数/全定义数/零约束数/首图原点 + 基准唯一/尺寸链数/自由度0/中心线缺失；退出码 0 通过，1 不合格",
+   "criteria": [
+    "全定义率 100%（剩余自由度 = 0）",
+    "零约束草图 0",
+    "首图含原点 True",
+    "Fix 0",
+    "① 包络中心在原点的对称草图必须有过原点构造中心线（construction_centerline）",
+    "② 尺寸同一基准（datum_uniform；中心/角点/基准线，无法归一= mixed）",
+    "③ 无串联尺寸链（chained_dimensions 为空；同方向两段首尾相接）",
+    "④ remaining_dof_zero（欠定义草图 0 张；API 只给状态，3=0，其余记>0）",
+    "草图状态只认 3；过定义(4)单独报 over_defined，无解(5)/无效解(6)/自动求解关闭(7)报 other_status",
+    "无重复/从动尺寸（尺寸过定义：重复标注被 SW 转从动 → driven_dimensions/duplicate_dimensions 判失败）"
+   ]
+  },
+  "sketch_guard": {
+   "file": "tools/sketch_guard.py",
+   "usage": "from sketch_guard import require_defined; 在 with sketch(...) 块内、退出前调用 require_defined(m, symmetric=True/False, label='...')",
+   "input": "当前编辑中的草图（model.SketchManager.ActiveSketch）+ 对称性判定（True/False）",
+   "output": "通过打印 [guard] OK status=3 origin=[...]；不通过抛 SketchNotReady（带 problems 与修复提示）。check_sketch 记录 datum/chained/construction_centerline",
+   "criteria": [
+    "GetConstrainedStatus == 3",
+    "含过原点元素（对称：过原点中心线/圆心在原点；非对称：顶点在原点）",
+    "调用时机必须在 with sketch(...) 编辑态内",
+    "全定义与原点关系在‘退出草图之前’就要通过，禁止事后补",
+    "对称件必须有构造中心线过原点（或圆心在原点）",
+    "尺寸基准唯一（analyze_dimensions.datum.uniform != False）",
+    "无串联尺寸链（同方向尺寸不得共用非基准锚点）",
+    "状态码 1~7：2=欠定义、4=过定义、5=无解、6=无效解、7=自动求解关闭；非 3 分别给出对应修复提示",
+    "无重复/从动尺寸（尺寸过定义：重复标注被 SW 转从动 → driven_dimensions/duplicate_dimensions 判失败）"
+   ]
+  },
+  "settings_guard": {
+   "file": "tools/settings_guard.py",
+   "usage": "with guard(sw): ... 或 snap=snapshot(sw) / restore(sw, snap) / verify_restored(sw, snap)",
+   "input": "SolidWorks app 对象 sw",
+   "output": "snapshot 返回受管设置快照；restore 回写并返回未还原项；guard 上下文管理器自动快照与还原（未还原抛错）",
+   "criteria": [
+    "默认设置只读（单位/精度、图像质量、自动保存、模板路径、Toolbox、快捷键、注册表、插件、模板材料库）",
+    "确需修改必须临时改（guard/snapshot+finally）并在任务结束还原",
+    "结束自检 verify_restored == []，否则报告用户原值/现值",
+    "已知会改设置的动作：ensure_default_templates（模板路径 8/9/10 + toggle 111）必须包 guard"
+   ]
+  },
+  "install_guide": {
+   "file": "tools/install_guide.py",
+   "usage": "python tools/install_guide.py [--no-gui] [--out <dir>]",
+   "input": "无（自动探测桌面路径与 GUI）",
+   "output": "桌面《如何安装 SolidWorks 自动化技能.txt》+（GUI 可用时）弹窗；返回路径打印到终端",
+   "criteria": [
+    "只给名称/用途/原始仓库(releases)链接/三步安装/验证方法/许可证署名",
+    "不复制对方正文、不打包、不镜像、不代传",
+    "无 GUI 或写桌面失败时降级为终端输出 + 回退目录，不阻断",
+    "桌面路径用系统 API 取（防 OneDrive 重定向）"
+   ]
+  },
+  "check_env": {
+   "file": "tools/check_env.py",
+   "usage": "python tools/check_env.py [--guide] [--json] [--simulate-no-base]",
+   "input": "无（查注册表 ProgID / pywin32 / sw_bootstrap.find_scripts / tools/sw_min）",
+   "output": "四档判定 L2/L1/L1.5/L0 + 下一步建议；返回码 0=可建模, 1=需引导或降级",
+   "criteria": [
+    "SW COM 可启动 且 pywin32 可用 且 底座 scripts 找到 → L2",
+    "无底座但 tools/sw_min 存在 → L1",
+    "有 SW+Python 但无底座无 sw_min → L1.5（提示 install_guide）",
+    "缺 SW 或 pywin32 → L0（指令单）"
+   ]
+  },
+  "sw_symmetry": {
+   "file": "tools/sw_symmetry.py",
+   "usage": "from sw_symmetry import sketch_mirror, sketch_linear_pattern, sketch_circular_pattern, circular_center_params, feature_mirror",
+   "input": "草图编辑态：镜像轴/种子实体 COM 对象 + 阵列参数（mm/rad）；特征镜像：特征名列表 + 基准面名",
+   "output": "执行草图镜像/线性阵列/圆周阵列（需随后 fully_define_sketch 补全定义）或创建特征镜像并返回 IFeature；失败抛异常",
+   "criteria": [
+    "草图镜像：中心线 mark=2、实体 mark=1，镜像后 status 仍为 3",
+    "草图线性/圆周阵列：先 Select2(False,0) 选种子；尺寸显示开关全 False；fully_define_sketch 后 status=3",
+    "线性阵列 AngleY=π/2 才沿 Y；圆周阵列中心=种子+R·(cos arc, sin arc)，勿再选中心点，角度用正角",
+    "特征镜像官方 mark：特征 1、基准面 2；底座 sw_part.mirror_feature(mark 4/1) 实测失败，勿用"
+   ]
+  },
+  "sw_datum": {
+   "file": "tools/sw_datum.py",
+   "usage": "from sw_datum import offset_ref_plane, make_ref_axis, angled_ref_plane, plane_frame_mm",
+   "input": "model、基准面名、两基准面名或基准轴名、夹角(度)/偏距(mm)",
+   "output": "偏置基准面 IFeature / 新增基准轴名 / 倾斜基准面 IFeature / 平面位姿（原点+XYZ轴，mm）",
+   "criteria": [
+    "InsertRefPlane 约束：8=距离、16=夹角、4=重合；基准面 mark=0、基准轴 mark=1",
+    "基准轴：选两基准面（mark 0）→ InsertAxis2(True) → 特征树新增 RefAxis 名称",
+    "Transform.ArrayData 前 9 项行主序为局部 X/Y/Z 轴，[9:12] 为原点；z_normal 核对倾角"
+   ]
+  },
+  "geometry_audit": {
+   "file": "tools/geometry_audit.py",
+   "usage": "python tools/geometry_audit.py <SLDPRT> [--spec FILE] [--clear-ray ...] [--hit-ray ...] [--json out.json]（缺省自动读同目录 <零件>.audit.json）",
+   "input": "零件 .SLDPRT + 旁挂规格 JSON（expect/air_cylinders/air_boxes/solid_points）或旧 --clear-ray/--hit-ray 射线（mm）",
+   "output": "实体数/面数/体积/bbox、三角网格数、空气圆柱/空气盒采样点与被堵数、固体点缺失数、射线结果、problems；退出码 0 全过/1 失败",
+   "criteria": [
+    "草图审计只查约束，查不出几何功能错误（v5 加强筋贯穿座孔案例）→ 必须几何功能体检补充",
+    "IFace2.GetTessTriangles(True) 取面三角网格（~4354 三角），射线奇偶法判点内外；支持盲孔/内腔（无限射线做不到）",
+    "air_cylinders/air_boxes 所有采样点必须为空气（被堵=0）；solid_points 必须为实心（缺失=0）；细筋堵中心/薄板也能抓",
+    "实体数==1；面数/体积/bbox 在 expect 容差内；兼容旧 SelectByRay 贯通/命中射线",
+    "构建脚本保存前调用同一算法 functional_self_check(<零件>.audit.json)，不通过不保存"
+   ]
+  },
+  "sw_extrude": {
+   "file": "tools/sw_extrude.py",
+   "usage": "from sw_extrude import extrude_boss_ex, extrude_cut_ex, recommend_end_condition, target_face_ray, target_plane, target_body",
+   "input": "model、草图名/引用、终止类型名（blind/through_all/through_next/up_to_surface/offset_from_surface/midplane/up_to_body/through_all_both/up_to_selection/up_to_next）、depth_mm、direction、target 选择器；双向 sd=False + end2/depth2_mm",
+   "output": "创建拉伸凸台/切除特征并返回 IFeature（失败抛 RuntimeError）；自动处理草图 mark0 + 目标 mark1、ThroughAllBoth 映射 sd=False T1=1 T2=1",
+   "criteria": [
+    "能到面/到体/到下一面就不盲拉盲切；斜凸台/曲面/多实体收口用 up_to_body（草图 mark0 + SOLIDBODY mark1）",
+    "D1 对 midplane 是总深度；OffsetFromSurface 的 D1 是偏移量，OffsetReverse1=False 向草图、True 远离草图",
+    "完全贯穿-两者用 sd=False,T1=1,T2=1（单向 T1=9 只切一侧）",
+    "UpToVertex(3)/UpToSelection(10) 选实体顶点本机 SW2025 失败/被忽略 → 改参考基准面或 OffsetFromSurface；创建后核对体积/网格点",
+    "油路孔/油塞孔等穿壁入腔孔首选 through_next（自动止于内壁面）；真正盲孔才 blind+深度依据；每特征写 [终止类型决策] 并做 air_cylinders/solid_point 网格验证"
+   ]
+  }
+ },
+ "sub_skills": [
+  {
+   "id": "toolbox",
+   "entry": "Toolboxskill/SKILL.md",
+   "script": "Toolboxskill/scripts/toolbox_gear.py",
+   "task": "用 COM 驱动 Toolbox 主零件生成齿轮齿形：4 个核心参数（模数/齿数/压力角/面宽），毂/键槽/孔为可选附加；含页面无 API 的三条证据与 13 个坑",
+   "status": "ok",
+   "verified": "五类 GB 齿轮均可出件；斜齿轮支持变位（z=63/β=12°/x=-0.33 → φ131.57，384 面）；内齿轮外径 250 已复测生效（bbox 250×250×12）；锥齿轮齿顶已可自动验收（Gleason ha*=0.54+0.46(z2/z1)²，z1=20/z2=12 实测 da 62.1782 = 理论值）",
+   "blocked": "无（毂/孔/键槽改用自建特征补，Toolbox 自带的那三个特征驱动不了）",
+   "do_not": "不要改 C:\\SOLIDWORKS Data\\browser 下的任何文件",
+   "primary_params": [
+    "module",
+    "teeth",
+    "pressure_angle",
+    "face_width"
+   ],
+   "masters": [
+    "spur_gb",
+    "internal_gb",
+    "bevel_gb",
+    "miter_gb",
+    "helical_gb"
+   ],
+   "driver": "Toolboxskill/scripts/toolbox_drive.py",
+   "tools": [
+    "scripts/toolbox_drive.py",
+    "scripts/toolbox_verify.py",
+    "scripts/toolbox_gear.py"
+   ]
+  }
+ ],
+ "routing": {
+  "ask_first": "这颗齿轮用来做什么？A 出图/装配/干涉 -> Toolbox；B 算公法线/跨棒距/啮合仿真 -> 方程式",
+  "default_if_unclear": "equation (真渐开线)",
+  "refs": {
+   "toolbox": "Toolboxskill/SKILL.md",
+   "equation": "references/10-齿轮方程式.md"
+  }
+ },
+ "five_rules": [
+  {
+   "n": 1,
+   "rule": "图纸优先：一切尺寸来自图纸，不掺其他",
+   "check": "每个特征能指回图纸一行字",
+   "ref": "references/00-图纸校验.md"
+  },
+  {
+   "n": 2,
+   "rule": "尺寸必须定义：不许欠定义，不许用 Fix 冒充",
+   "check": "ISketch.GetConstrainedStatus == 3；fix_count == 0",
+   "ref": "references/12-草图原点基准与全定义.md"
+  },
+  {
+   "n": 3,
+   "rule": "与原点重合：草图里至少一个点/线/圆心落在原点；对称图形把几何中心放原点（矩形/圆/多边形/槽/菱形）",
+   "check": "首草图 origin_reference == True（点@原点 / 线过原点 / 圆心@原点）",
+   "ref": "references/12-草图原点基准与全定义.md"
+  },
+  {
+   "n": 4,
+   "rule": "无图纸时按数据 + 机械设计原则建模",
+   "check": "尺寸链闭合；使用/经济/外观/环保四问能答",
+   "ref": "references/05-设计原则.md"
+  },
+  {
+   "n": 5,
+   "rule": "交付前过闸门：草图审计全绿才算完成",
+   "check": "python tools/sketch_audit.py <目录> 退出码 0",
+   "ref": "tools/sketch_audit.py"
+  }
+ ],
+ "fillet_chamfer_rule": {
+  "no_drawing": "圆角/倒角做成实体特征（3D Fillet/Chamfer）：sw_edge_select.select_edges + sw_part.fillet；草图只画基准轮廓，不拼圆弧",
+  "with_drawing": "按图纸：图上圆角轮廓在草图里画则照画；图上只标 R/C 可用实体特征",
+  "why": "无图纸半径是设计的，草图越简越易全定义、改R不动草图；有图纸轮廓是给定条件",
+  "tip": "convex_only 在带内腔模型只中一半（16条z边选8条），优先按 min_length/max_length/position 过滤；圆角倒角放主体特征之后",
+  "ref": "SKILL.md §0 圆角/倒角做法"
+ },
+ "symmetry_pattern_rule": {
+  "order": [
+   "草图镜像",
+   "草图线性阵列",
+   "草图圆周阵列",
+   "特征镜像（考虑操作）",
+   "特征线性/圆周阵列（考虑操作）"
+  ],
+  "rule": "模型里的对称/成组特征（孔、螺孔、凸台、座孔等）优先在草图内用镜像/线性阵列/圆周阵列完成；跨端面/跨体才用特征镜像/特征阵列（次选）",
+  "why": "减少草图与特征数、设计树更短、改一处全组联动、少犯漏孔错孔；同草图解决不新增特征",
+  "must_check": "镜像/阵列后草图仍 status=3（过定义=0，无 driven/duplicate）且过 require_defined；孔位逐点核对；去料体积≈N×单孔；特征镜像增量=源侧增量；整体体积/bbox/面数符合预期；sketch_audit 退出码 0",
+  "pitfalls": [
+   "草图线性/圆周阵列前必须选中种子 Select2(False,0)，否则返回 True 但空操作",
+   "线性阵列 AngleY=π/2（不是 0）",
+   "圆周阵列中心=种子+R·(cos ArcAngle, sin ArcAngle)，勿选中心点，负角返回 False",
+   "阵列尺寸显示开关全 False + fully_define_sketch 补关系；设 True 易重复/过定义(status=4)",
+   "特征镜像官方 mark：特征 1、基准面 2；底座 sw_part.mirror_feature 的 mark=4/1 实测失败，改用 tools/sw_symmetry.feature_mirror",
+   "过定义防线：草图镜像不加尺寸；草图阵列尺寸显示开关全 False + fully_define_sketch 补关系；阵列后若 status=4/2 不得硬过，必须查重删冗余（日志逐张打印 过定义复核）"
+  ],
+  "evidence": "测试箱座1 v3：47 特征/47 草图 → 18 草图、18 实体特征+1 特征镜像，设计树节点 126→66；删掉旧训练箱体遗留的 2 个 φ8 定位销孔后体积 5,833,345.78 mm³、107 面、bbox 300×616×160；audit 18/18、0 问题、退出码 0；过定义=0、从动/重复=0",
+  "ref": "references/13-对称特征镜像与阵列.md",
+  "tool": "tools/sw_symmetry.py",
+  "precheck": "镜像/阵列前先确认源特征本身有功能依据（图纸/配合件）；多余特征会被镜像/阵列对称复制成一组——发现后删源特征整条，不要只跳实例；「对称」不是保留多余特征的理由"
+ },
+ "tilt_datum_rule": {
+  "when": "斜着伸出的凸台/孔（油标尺凸台/油标尺座、斜放油口、斜油管接头等）",
+  "how": "先建倾斜基准面：基准面 + 基准轴 + 夹角 → InsertRefPlane(16, radians(a), 4, 0,0,0)；基准轴=两基准面交线 InsertAxis2(True)，位置用偏置面控制；斜面上画草图（过原点构造线+fully_define）→ 凸台/孔沿法向拉伸，方向用体积增减确认",
+  "verify": "plane_frame_mm 核对法向/原点；单实体（GetBodies2=1）；体积增减方向正确；草图 status=3 过 require_defined；sketch_audit 退出码 0；端视图确认壁中部",
+  "evidence": "演示件 30°斜面 φ24×15+φ8×15 3/3 通过；实装 测试箱座1 v8：短壁中部 X=0,Z=-70 斜凸台 φ30×12 UpToBody(+8510)+斜孔 φ16深28(-4278)+放油孔(0,-122)(-1711)；整件 25 草图/139 面/体积 5,872,411.7，双审计通过（网格空气 1485 点被堵 0、固体 8 点缺 0）",
+  "ref": "references/14-倾斜基准面与斜凸台.md（§3 公式+UpToBody/§6 实装）+ references/60 §10 完整箱座",
+  "tool": "tools/sw_datum.py",
+  "position": "油标尺凸台一般装在箱壁中部（短端壁中线 X=0、高度中部 Z=-壁高/2）；放油孔在底壁中线附近（本例 X=0、Z=-122）；尺寸自定（φ30×12、φ16 深28、φ16.5）",
+  "formula": "d_boss ≤ H+(T−R_b·sinα)/cosα（凸台不穿腔）；d_hole ≥ H+(T+R_h·sinα)/cosα（孔全截面入腔）",
+  "boss_end_condition": "凸台拉伸首选「成形到一个实体」UpToBody=7：选草图 mark0 + SelectByID2(body.Name,'SOLIDBODY',...,True,1,EV(),0) + FeatureExtrusion3(...,T1=7,...,Merge=True,UseFeatScope=False,UseAutoSelect=True,T0=0)；v7 实测 +8510 mm³、+2 面、端面到箱壁自然收口、单实体；盲拉 d_boss ≤ H+(T−R_b sinα)/cosα 仅作备用（会半悬空）",
+  "version_note": "v6 备份凸台是给定深度 12mm（+7191，楔形收口点为空）；v8 凸台-拉伸9 方向1=成形到实体（选草图 mark0 + SOLIDBODY mark1，+8510，楔形收口点 (0,272.02,-80.96) 实心）。截图若看到 12mm 盲拉，先核对打开的是不是 v6 备份。"
+ },
+ "prompt_pack": {
+  "file": "PROMPT_PACK.md",
+  "usage": "不支持 skills 目录的客户端：把全文粘到 system prompt / 自定义指令；内容与 SKILL.md 目录版一致（压缩单文件）"
+ },
+ "evaluation": {
+  "tasks": "评测/任务清单.md",
+  "score_template": "评测/评分表模板.md",
+  "record_csv": "评测/评分表-记录模板.csv",
+  "experiments": [
+   "实验1 增量价值（裸底座 vs +经验包，T1~T6）",
+   "实验2 可移植性（干净环境仅经验包，T2/T3/T5）"
+  ],
+  "status": "模板已备，待执行（待做栏 2~4 已落地）",
+  "pre_release_comparison": {
+   "date": "2026-12-15",
+   "report": "评测/发布前对比实验.md",
+   "data": "评测/发布前对比实验数据.json",
+   "base_skill_version": "solidworks-automation v2.2.0（GitHub 最新 Release v2.2.0，2026-11-22）",
+   "setup": "A=仅 solidworks-automation v2.2.0；B=经验包 + solidworks-automation v2.2.0；同参数同机",
+   "gear": "A sw_gear pilot: 1 草图 1016 段弦线 0 约束, 1018 面, 31697 mm³, 无毂/键槽/倒角, sketch_audit FAIL 0%; B 方程式: 5 草图 3 全定义, 58 B样条渐开线面, 243 面, 39664.92 mm³, verify_v2 20/20; B Toolbox: 124 面, 58×R11.6 圆弧齿侧, da=62 PASS, 键槽底16.5, 38,386.83 mm³ (Standard part drive works)",
+   "housing": "A: 28草图全定义但 sketch_audit FAIL(6 对称图缺过原点中心线)；geometry_audit FAIL(油标尺孔 11/30 采样点实心：凸台外 12mm 未钻穿)；无圆角/水平凸台；84节点 128面 5,895,545.33；B v9: 25草图 25/25 PASS, 双审计 PASS(139面 5,872,411.7, 空气1485被堵0, 固体8缺0), 3圆角, 30°斜凸台 UpToBody, 油孔/放油孔 ThroughNext, settings 19 还原, 85节点",
+   "conclusion": "经验包把『能建出来』升级为『可验证交付』：能自动拦住底座的油孔被堵/基准缺失等缺陷；Toolbox 库路线可用（圆弧近似，验算走方程式）",
+   "artifacts": "对比实验\\（模型/截图/脚本/报告，独立目录、不随 skill 包分发）；截图分类至 仅调用SolidWorks Automation\\截图 与 调用经验包+SolidWorks Automation\\截图",
+   "extended_rounds": "扩展对比 3 组（对比实验\\扩展对比\\）：01 端盖（A sketch_audit FAIL 草图4 缺中心线 / B OK；几何一致）；02 斜油路块（A 无 30° 斜基准面，退化为水平凸台+直孔，geo FAIL；B 30° 斜凸台 UpToBody + ThroughNext，geo PASS）；03 对称多孔板（A sketch_audit FAIL 草图3 / B OK，几何一致）"
+  }
+ },
+ "activation": {
+  "order": "第一步：加载/读取本技能并声明「已加载 sw-modeling-training」→ 跑 check_env → 输出开工卡 → 才可调用 solidworks-automation 等任何 SW 自动化能力",
+  "install_doc": "安装与验收.md",
+  "installer": "tools/install_skill.py",
+  "activation_prompt": "激活提示词.md",
+  "verify": "新会话问『用 SolidWorks 建一个 100×60×20 长方体』→ 第一句应出现开工卡；无开工卡=未生效"
+ },
+ "anti_miss_rule": {
+  "rule": "交付质量 = 约束正确 + 几何功能正确 + 设计意图正确；防漏检三件套：① 每特征预期体积解析断言 ② 保存前网格自检（air堵=0 solid缺=0）③ sketch_audit + geometry_audit(--spec) + 截图目检",
+  "why": "v5 草图审计全绿但加强筋全高贯穿 3 座孔（用户发现）；v5 盲拉 12 凸台楔形收口为空。草图审计只看约束，SelectByRay 无限射线测不了盲孔/有限空腔。",
+  "tool": "tools/geometry_audit.py（v2 网格空气/固体采样；旁挂 <零件>.audit.json）",
+  "evidence": "v5 坏模型 FAIL：空气被堵 24 点（3 座孔各 8/140）、固体缺 1（楔形点）、面 170≠139；v8 PASS：单实体 139 面 5,872,411.7 mm³、4354 三角、1485 空气点被堵 0、8 固体点缺 0",
+  "ref": "references/15-几何功能体检与防漏检.md"
+ },
+ "extrude_types_rule": {
+  "order": [
+   "盲拉到面/体优先改正",
+   "到斜壁/曲面/多实体 -> up_to_body(7)",
+   "明确面/基准面 -> up_to_surface(4)/up_to_selection(10)",
+   "自动下一面 -> up_to_next(11) 凸台 / through_next(2) 切除",
+   "留厚度/偏移 -> offset_from_surface(5)",
+   "两侧对称 -> midplane(6) 总深",
+   "双向 -> sd=False+end2/depth2",
+   "切除贯穿 -> through_all(1) / through_all_both(sd=False,T1=1,T2=1)"
+  ],
+  "selection_marks": "草图 mark0；终止参考面/基准面/实体 append mark1；实体用 SelectByID2(body.Name,'SOLIDBODY',...,True,1)；方向 Dir=True 为反向（凸台默认法向、切除默认反法向）",
+  "pitfalls": [
+   "offset_ref_plane 负偏距本机静默失效（用正偏距+基体放正侧）",
+   "MidPlane D1=总深度",
+   "ThroughAllBoth 必须 sd=False 且两侧条件（单向 T1=9 只切一侧）",
+   "UpToVertex(3)/UpToSelection(10) 选实体顶点本机 2025 返回 None/被忽略 → 用参考基准面/OffsetFromSurface",
+   "单实体切除 UpToBody 只停第一面，不等于贯穿",
+   "OffsetReverse1=False 向草图偏、True 远离草图偏",
+   "油路孔/油塞孔禁止对穿壁孔拍固定盲深：要么没穿要么过切；用 through_next（练习04 斜油孔 -4672/直壁油塞孔 -1711 实测）"
+  ],
+  "evidence": "练习01：7 草图全定义（圆/方/腰形/六边形 30°+圆45°+斜孔），bbox [-110,-70,0,127,87.1,60]，体积 1,866,480.9、29 面；练习02：11 草图，8 类凸台 dv=+1256.6/+2010.6/+2010.6/+2010.6/+1508.0/+2010.6/+603.2/+703.7，体积 204,113.98、26 面、bbox z -2..56；练习03：12 草图，9 类切除 dv=-301.6/-804.2/-402.1/-402.1/-402.1/-703.7/-402.1/-804.2/-301.6，体积 187,476.11、25 面；sketch_audit 3 件 30/30 全定义，网格抽检 7/17/20 点全过; 练习04：30°斜凸台 φ30 UpToBody +9902、斜油孔 φ16 ThroughNext −4672、直壁油塞孔 φ16.5 ThroughNext −1711，5 草图全定义、15 面、679,615.36 mm³、网格 13/13",
+  "ref": "references/16-拉伸类型与斜凸台练习.md",
+  "tool": "tools/sw_extrude.py",
+  "oil_port_rule": "油标尺孔/油塞孔/放油孔/回油孔/座孔/过孔等穿壁入腔孔：首选 through_next（自动穿凸台+壁、止于内壁面，整圈切穿，不用瞎拍盲深）；through_all 用于贯穿多层；through_all_both 用于内部面双向；只有真正盲孔（螺纹底孔/定位销盲孔）才 blind+标准深度/公式并加 solid_point/air_cylinder 验证",
+  "decision_gate": "每个拉伸凸台/切除创建前必须输出 [终止类型决策] 特征｜场景｜选用｜目标｜为什么不用Blind（若选Blind）｜校验；可用 sw_extrude.recommend_end_condition(kind,situation) 获取建议"
+ }
+}

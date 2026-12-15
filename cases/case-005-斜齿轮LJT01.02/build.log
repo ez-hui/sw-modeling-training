@@ -1,0 +1,37 @@
+已连接 SolidWorks（ProgID: SldWorks.Application）
+当前没有打开的文档
+已创建新零件文档
+{"step": "全局变量", "status": "warn", "failed": ["modn"]}
+{"step": "齿圈", "status": "ok", "bbox": [-65.747, -65.747, -35.0, 65.747, 65.747, 0.0], "volume": 142692.66}
+{"step": "辐板", "status": "ok", "bbox": [-65.747, -65.747, -35.0, 65.747, 65.747, 0.0], "volume": 199015.14}
+{"step": "轮毂", "status": "ok", "bbox": [-65.747, -65.747, -39.0, 65.747, 65.747, 4.0], "volume": 304924.51}
+{"step": "6×φ17", "status": "ok", "faces": 15}
+{"step": "内孔", "status": "ok", "faces": 16}
+{"step": "键槽", "status": "ok", "y_bot": 23.3}
+{"step": "孔口C1", "status": "ok", "edges": 2}
+{"step": "齿顶C1", "status": "ok", "edges": 2}
+{"step": "渐开线", "status": "ok", "t2": 0.43248769, "phi": 90.7375, "half_slot": 1.647}
+{"step": "齿槽草图", "status": "ok", "contours": 1}
+{"step": "齿槽切除", "status": "ok", "removed": 489.9, "faces": 28}
+{"step": "齿槽阵列", "status": "ok", "faces": 524}
+保存成功: out/case-005\LJT01.02_圆柱斜齿轮_直齿版.SLDPRT
+.STEP 导出成功: out/case-005\LJT01.02_圆柱斜齿轮_直齿版.STEP
+{"step": "保存", "status": "ok", "size": 757424}
+{"step": "导出STEP", "status": "ok"}
+{"step": "四视图", "status": "ok", "count": 4}
+{
+ "ok": true,
+ "final": {
+  "bbox_mm": [
+   -65.743,
+   -65.747,
+   -39.0,
+   65.743,
+   65.702,
+   4.0
+  ],
+  "faces": 524,
+  "faces_per_tooth": 8.3,
+  "volume_mm3": 206743.18
+ }
+}

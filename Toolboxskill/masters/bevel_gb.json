@@ -1,0 +1,60 @@
+{
+  "id": "bevel_gb",
+  "name": "GB 直齿锥齿轮",
+  "master": "C:/SOLIDWORKS Data/browser/GB/power transmission/gears\\straight bevel gear_gb.sldprt",
+  "fields": {
+    "module": {
+      "var": "Module",
+      "kind": "equation",
+      "label": "模数"
+    },
+    "teeth": {
+      "var": "Num_teeth",
+      "kind": "equation",
+      "label": "齿数"
+    },
+    "mating_teeth": {
+      "var": "Mating_teeth",
+      "kind": "equation",
+      "label": "配对齿数"
+    },
+    "pressure_angle": {
+      "var": "Ap",
+      "kind": "equation",
+      "label": "压力角"
+    },
+    "face_width": {
+      "var": "Width",
+      "kind": "equation",
+      "label": "齿宽"
+    },
+    "hub_dia": {
+      "var": "Hub_dia",
+      "kind": "equation",
+      "label": "毂直径",
+      "optional": true
+    },
+    "mounting_dist": {
+      "var": "Mounting_dist",
+      "kind": "equation",
+      "label": "安装距",
+      "optional": true
+    },
+    "bore": {
+      "var": "Diameter@BorSke",
+      "kind": "dimension",
+      "label": "孔径",
+      "optional": true
+    }
+  },
+  "pattern": "TeethCuts",
+  "lock_equations": [
+    "Num_teeth@TeethCuts"
+  ],
+  "native_ok": [
+    "齿形",
+    "毂",
+    "孔"
+  ],
+  "note": "锥距/节锥角由 齿数+配对齿数 推出，改齿数要同时改配对齿数"
+}

@@ -1,0 +1,23 @@
+已连接 SolidWorks（ProgID: SldWorks.Application）
+当前没有打开的文档
+已创建新零件文档
+[    5.97s] ok    新建零件 {}
+[   10.42s] ok    全局变量 {"count": 15, "names": ["m", "z", "a", "d", "da", "df", "db", "rb", "s", "r", "q", "b", "L", "dh", "dbore"]}
+[   11.95s] ok    光坯拉伸 {"bbox": [-31.0, -31.0, -15.0, 31.0, 31.0, 0.0]}
+[   13.29s] ok    轮毂拉伸 {"bbox": [-31.0, -31.0, -25.0, 31.0, 31.0, 0.0]}
+[   15.18s] ok    内孔+键槽 {"faces": 9}
+[   19.89s] ok    齿顶倒角C2 {"edges": 2}
+[   22.84s] ok    R3圆角 {"edges": 1}
+[   25.47s] info  草图点 {"total": 7}
+[   25.47s] warn  接缝点 {"x": -2.812, "y": 31.173, "found": 1}
+[   25.47s] warn  接缝点 {"x": 2.812, "y": 31.173, "found": 1}
+[   25.47s] warn  接缝点 {"x": -1.07, "y": 27.23, "found": 1}
+[   25.47s] warn  接缝点 {"x": 1.07, "y": 27.23, "found": 1}
+[   25.47s] warn  接缝点 {"x": -1.04, "y": 26.48, "found": 1}
+[   25.47s] warn  接缝点 {"x": 1.04, "y": 26.48, "found": 1}
+[   25.48s] ok    齿槽实体 {"spline_l": true, "spline_r": true, "tip_arc": true, "line_l": true, "line_r": true, "root_arc": true, "joins": 0}
+[   26.23s] ok    齿槽草图 {"sketch": "草图5", "rot_left_deg": 92.2495, "rot_right_deg": 87.7505, "tip_left_deg": 95.1552, "tip_right_deg": 84.8448, "half_space_deg": 3.1034, "inv_alpha_deg": 0.854, "t_tip": 0.565, "reb": 27.2511, "ra": 31.0, "rf": 26.5}
+保存成功: out/case-002\方程式_草稿.SLDPRT
+[   26.88s] ok    草稿保存 {"path": "out/case-002\\方程式_草稿.SLDPRT"}
+[   27.35s] ok    预览 {"count": 4}
+done

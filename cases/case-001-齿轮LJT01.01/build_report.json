@@ -1,0 +1,233 @@
+{
+  "part": "LJT01.01 圆柱直齿轮",
+  "params": {
+    "module": 2.0,
+    "teeth": 29,
+    "pressure_angle": 20.0,
+    "face_width": 15.0,
+    "total_length": 25.0,
+    "hub_diameter": 42.0,
+    "bore_diameter": 25.0,
+    "keyway_width": 8.0,
+    "keyway_depth_total": 28.3,
+    "fillet_r": 3.0,
+    "tip_chamfer": 1.5,
+    "face_chamfer": 2.0,
+    "involute_segments": 40,
+    "tip_arc_segments": 8,
+    "root_arc_segments": 8,
+    "gap_extend_outside": 3.0
+  },
+  "steps": [
+    {
+      "step": "齿槽轮廓",
+      "status": "ok",
+      "t": 0.0,
+      "points": 91,
+      "area_mm2": 13.9112
+    },
+    {
+      "step": "新建零件",
+      "status": "ok",
+      "t": 1.67,
+      "title": "零件4",
+      "sw_rev": "33.0.0"
+    },
+    {
+      "step": "齿圈光坯",
+      "status": "ok",
+      "t": 2.92,
+      "bbox": [
+        -31.0,
+        -31.0,
+        -15.0,
+        31.0,
+        31.0,
+        0.0
+      ],
+      "z_sign": -1.0,
+      "z_rim_end": -15.0
+    },
+    {
+      "step": "轮毂拉伸",
+      "status": "ok",
+      "t": 4.19,
+      "bbox": [
+        -31.0,
+        -31.0,
+        -25.0,
+        31.0,
+        31.0,
+        0.0
+      ],
+      "solids": 1
+    },
+    {
+      "step": "R3圆角",
+      "status": "ok",
+      "t": 5.07,
+      "edges": 1,
+      "feature": "圆角1"
+    },
+    {
+      "step": "齿顶倒钝C1.5",
+      "status": "ok",
+      "t": 6.69,
+      "edges": 2,
+      "feature": "倒角1"
+    },
+    {
+      "step": "轮毂倒角C2",
+      "status": "ok",
+      "t": 7.85,
+      "edges": 1,
+      "feature": "倒角2"
+    },
+    {
+      "step": "内孔+键槽",
+      "status": "ok",
+      "t": 9.36,
+      "bbox": [
+        -31.0,
+        -31.0,
+        -25.0,
+        31.0,
+        31.0,
+        0.0
+      ],
+      "faces": 13
+    },
+    {
+      "step": "内孔倒角C2",
+      "status": "ok",
+      "t": 13.7,
+      "edges": 2,
+      "feature": "倒角3"
+    },
+    {
+      "step": "齿槽草图",
+      "status": "ok",
+      "t": 24.82,
+      "lines": 91,
+      "expect": 91
+    },
+    {
+      "step": "齿槽切除",
+      "status": "ok",
+      "t": 26.72,
+      "bbox": [
+        -31.0,
+        -31.0,
+        -25.0,
+        31.0,
+        31.0,
+        0.0
+      ],
+      "faces": 104
+    },
+    {
+      "step": "齿槽阵列",
+      "status": "ok",
+      "t": 92.89,
+      "axis": "基准轴1",
+      "bbox": [
+        -30.896,
+        -30.986,
+        -25.0,
+        31.0,
+        30.988,
+        0.0
+      ],
+      "faces": 2680
+    },
+    {
+      "step": "保存SLDPRT",
+      "status": "ok",
+      "t": 137.11,
+      "path": "out\\LJT01.01_圆柱直齿轮.SLDPRT",
+      "size": 2472004
+    },
+    {
+      "step": "导出STEP",
+      "status": "ok",
+      "t": 137.11,
+      "path": "out\\LJT01.01_圆柱直齿轮.STEP",
+      "size": 6941464
+    },
+    {
+      "step": "四视图预览",
+      "status": "ok",
+      "t": 172.54,
+      "count": 4
+    }
+  ],
+  "analytic": {
+    "gap_area_mm2": 13.9112,
+    "gap_contour_points": 91,
+    "da": 62.0,
+    "df": 53.0,
+    "volume_before_chamfer_mm3": 52297.7
+  },
+  "final": {
+    "bbox_mm": [
+      -30.896,
+      -30.986,
+      -25.0,
+      31.0,
+      30.988,
+      0.0
+    ],
+    "volume_mm3": 39506.78,
+    "volume_expected_mm3": 52297.7,
+    "volume_delta_pct": -24.46,
+    "solids": 1,
+    "faces": 2680,
+    "features": [
+      "评论",
+      "收藏",
+      "历史记录",
+      "选择集",
+      "传感器",
+      "设计活页夹",
+      "注解",
+      "曲面实体",
+      "实体",
+      "光源与相机",
+      "标注",
+      "方程式",
+      "材质 <未指定>",
+      "前视基准面",
+      "上视基准面",
+      "右视基准面",
+      "原点",
+      "草图1",
+      "齿圈光坯_φ62x15",
+      "草图2",
+      "轮毂_φ42x25",
+      "圆角1",
+      "倒角1",
+      "倒角2",
+      "草图3",
+      "内孔_φ25H7_键槽_8x3.3",
+      "倒角3",
+      "草图4",
+      "齿槽切除",
+      "基准轴1",
+      "齿槽阵列_29",
+      "注释",
+      "注释1___EndTag___",
+      "环境光源",
+      "线光源1",
+      "线光源2",
+      "线光源3"
+    ],
+    "mass_g": 308.15,
+    "volume_source": "verify_model.py (IBody2::GetMassProperties)"
+  },
+  "ok": true,
+  "verification": {
+    "report": "out/verify_report.json",
+    "passed": 10,
+    "total": 10
+  }
+}

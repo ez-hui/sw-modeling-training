@@ -1,0 +1,42 @@
+{
+  "id": "miter_gb",
+  "name": "GB 等径锥齿轮（45°）",
+  "master": "C:/SOLIDWORKS Data/browser/GB/power transmission/gears\\straight miter gear_gb.sldprt",
+  "fields": {
+    "module": {
+      "var": "Module",
+      "kind": "equation",
+      "label": "模数"
+    },
+    "teeth": {
+      "var": "Num_teeth",
+      "kind": "equation",
+      "label": "齿数"
+    },
+    "mating_teeth": {
+      "var": "Mating_teeth",
+      "kind": "equation",
+      "label": "配对齿数"
+    },
+    "pressure_angle": {
+      "var": "Ap",
+      "kind": "equation",
+      "label": "压力角"
+    },
+    "face_width": {
+      "var": "Width",
+      "kind": "equation",
+      "label": "齿宽"
+    }
+  },
+  "pattern": "TeethCuts",
+  "lock_equations": [
+    "Num_teeth@TeethCuts"
+  ],
+  "native_ok": [
+    "齿形",
+    "毂",
+    "孔"
+  ],
+  "note": "配对齿数恒等于齿数（节锥角 45°）"
+}

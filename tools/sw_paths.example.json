@@ -1,0 +1,4 @@
+{
+  "scripts": "",
+  "_note": "复制为 sw_paths.json 后填入本机 solidworks-automation/scripts 路径；或留空让 tools/sw_bootstrap.py 自动探测；也可设环境变量 SW_SKILL_SCRIPTS"
+}

@@ -1,0 +1,120 @@
+{
+  "part": "LJT01.01 圆柱直齿轮（模板/Toolbox 画法）",
+  "master": "C:\\SOLIDWORKS Data\\browser\\Ansi Metric\\Power Transmission\\Gears\\spur gear_am.sldprt",
+  "steps": [
+    {
+      "step": "复制标准件副本",
+      "status": "ok",
+      "t": 0.01,
+      "size": 242232
+    },
+    {
+      "step": "打开副本",
+      "status": "ok",
+      "t": 9.16
+    },
+    {
+      "step": "改方程式",
+      "status": "ok",
+      "t": 20.75
+    },
+    {
+      "step": "打开轮毂/键槽/齿根圆角",
+      "status": "ok",
+      "t": 20.88,
+      "HubNearOne": "已恢复",
+      "Keyway": "已恢复",
+      "RootFillets": "已恢复"
+    },
+    {
+      "step": "重建",
+      "status": "ok",
+      "t": 22.31,
+      "bbox": [
+        0.0,
+        -31.0,
+        -31.0,
+        15.0,
+        30.849,
+        30.969
+      ],
+      "volume": 37849.97,
+      "faces": 51
+    },
+    {
+      "step": "齿顶倒角C2",
+      "status": "warn",
+      "t": 22.38,
+      "error": "com_error(-2147352571, '类型不匹配。', None, 2)"
+    },
+    {
+      "step": "退回末尾",
+      "status": "warn",
+      "t": 22.38,
+      "error": "com_error(-2147352571, '类型不匹配。', None, 2)"
+    },
+    {
+      "step": "退回后状态",
+      "status": "ok",
+      "t": 23.34,
+      "bbox": [
+        0.0,
+        -31.0,
+        -31.0,
+        15.0,
+        30.849,
+        30.969
+      ],
+      "faces": 51
+    },
+    {
+      "step": "保存",
+      "status": "ok",
+      "t": 24.14,
+      "size": 243993
+    },
+    {
+      "step": "导出STEP",
+      "status": "ok",
+      "t": 24.14,
+      "size": 142099
+    },
+    {
+      "step": "四视图",
+      "status": "ok",
+      "t": 24.68,
+      "count": 4
+    }
+  ],
+  "equations": {
+    "Module@HoldingSke": "2",
+    "Num_teeth@HoldingSke": "29",
+    "Ap@HoldingSke": "20",
+    "Width@HoldingSke": "15",
+    "Hub_dia@HoldingSke": "42",
+    "Overall_len@HoldingSke": "25",
+    "Bore@HoldingSke": "25",
+    "Width@KeySke": "8",
+    "Show_teeth@HoldingSke": "29",
+    "Backlash@HoldingSke": "0",
+    "OAL@HoldingSke": "25"
+  },
+  "unsuppress": {
+    "HubNearOne": "已恢复",
+    "Keyway": "已恢复",
+    "RootFillets": "已恢复"
+  },
+  "final": {
+    "bbox_mm": [
+      0.0,
+      -31.0,
+      -31.0,
+      15.0,
+      30.849,
+      30.969
+    ],
+    "volume_mm3": 37849.97,
+    "faces": 51,
+    "saved": true
+  }
+}

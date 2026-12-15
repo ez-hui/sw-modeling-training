@@ -1,0 +1,69 @@
+{
+  "id": "spur_gb",
+  "name": "GB 圆柱直齿轮",
+  "master": "C:/SOLIDWORKS Data/browser/GB/power transmission/gears\\spur gear_gb.sldprt",
+  "fields": {
+    "module": {
+      "var": "Module",
+      "kind": "equation",
+      "label": "模数"
+    },
+    "teeth": {
+      "var": "Num_teeth",
+      "kind": "equation",
+      "label": "齿数"
+    },
+    "pressure_angle": {
+      "var": "Ap",
+      "kind": "equation",
+      "label": "压力角"
+    },
+    "face_width": {
+      "var": "Width",
+      "kind": "equation",
+      "label": "齿宽"
+    },
+    "hub_dia": {
+      "var": "Hub_dia",
+      "kind": "equation",
+      "label": "毂直径",
+      "optional": true
+    },
+    "overall_len": {
+      "var": "Overall_len",
+      "kind": "equation",
+      "label": "总长度",
+      "optional": true
+    },
+    "bore": {
+      "var": "Diameter@BorSke",
+      "kind": "dimension",
+      "label": "孔径",
+      "optional": true
+    },
+    "key_width": {
+      "var": "Width@KeySke",
+      "kind": "dimension",
+      "label": "键槽宽",
+      "optional": true
+    },
+    "key_offset": {
+      "var": "Offset@KeySke",
+      "kind": "dimension",
+      "label": "槽底到轴心",
+      "optional": true
+    }
+  },
+  "pattern": "TeethCuts",
+  "lock_equations": [
+    "Diameter@BorSke",
+    "Num_teeth@TeethCuts"
+  ],
+  "native_ok": [
+    "齿形",
+    "毂",
+    "孔",
+    "键槽"
+  ],
+  "note": "默认状态下毂/孔/键槽都有效，是五类里最完整的一个"
+}

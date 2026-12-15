@@ -1,0 +1,303 @@
+{
+ "base_skill": {
+  "name": "solidworks-automation",
+  "local_version": "2.2.0 (manifest/package)",
+  "github_latest_tag": "v2.2.0",
+  "github_latest_published": "2026-11-22T01:30:28Z",
+  "is_latest": true,
+  "source": "https://api.github.com/repos/wzyn20051216/solidworks-automation-skill/releases"
+ },
+ "A_gear": {
+  "nodes": 25,
+  "sketch_count": 1,
+  "faces": 1018,
+  "volume_mm3": 31697.0,
+  "bbox_mm": [
+   -30.89,
+   -30.99,
+   -15.0,
+   31.0,
+   30.99,
+   0.0
+  ],
+  "bodies": 1,
+  "sketch_audit": {
+   "status": "fail",
+   "sketches": 1,
+   "fully_defined": 0,
+   "defined_ratio": 0.0,
+   "zero_constraint": 1,
+   "centerline_missing": [],
+   "datum_issues": [],
+   "driven_dimensions_count": 0,
+   "problems": [
+    "全定义率 0% < 100%",
+    "零约束草图 1 张"
+   ]
+  },
+  "build_seconds": 167.6,
+  "outline_segments": 1015
+ },
+ "B_gear_equation": {
+  "nodes": 38,
+  "sketch_count": 5,
+  "faces": 243,
+  "volume_mm3": 39664.92,
+  "bbox_mm": [
+   -30.99,
+   -31.0,
+   -25.0,
+   30.99,
+   30.89,
+   0.0
+  ],
+  "bodies": 1,
+  "sketch_audit": {
+   "status": "fail",
+   "sketches": 5,
+   "fully_defined": 3,
+   "defined_ratio": 0.6,
+   "zero_constraint": 0,
+   "centerline_missing": [],
+   "datum_issues": [],
+   "driven_dimensions_count": 0,
+   "problems": [
+    "全定义率 60% < 100%"
+   ]
+  },
+  "verify_20_20": true,
+  "involute_bspline_faces": 58,
+  "features": 10
+ },
+ "B_gear_toolbox": {
+  "nodes": 54,
+  "sketch_count": 11,
+  "faces": 124,
+  "volume_mm3": 38386.83,
+  "bbox_mm": [
+   0.0,
+   -31.0,
+   -30.97,
+   25.0,
+   30.85,
+   30.97
+  ],
+  "bodies": 1,
+  "sketch_audit": {
+   "status": "fail",
+   "sketches": 11,
+   "fully_defined": 9,
+   "defined_ratio": 0.8182,
+   "zero_constraint": 1,
+   "centerline_missing": [],
+   "datum_issues": [
+    "HoldingSke"
+   ],
+   "driven_dimensions_count": 7,
+   "problems": [
+    "全定义率 82% < 100%",
+    "零约束草图 1 张",
+    "固定关系 1 处（应用尺寸代替 Fix）",
+    "尺寸基准不唯一（1 张）: HoldingSke",
+    "从动/多余尺寸 7 张（尺寸重复，SW 自动转从动）: HoldingSke:Ap@HoldingSke,Hub_dia@HoldingSke,MBD@HoldingSke,MHD@HoldingSke; BasProSke:Diameter@BasProSke,Thickness@BasProSke; TooCutSke:Base_dia@TooCutSke,Flank_rad@TooCutSke,Half_CT@TooCutSke,Half_ang@TooCutSke; HubNeaOneSke:Diameter@HubNeaOneSke —— 删掉多余尺寸，只留驱动尺寸"
+   ]
+  },
+  "toolbox_verify": "da=62.0 PASS; pattern_instances=29; cylinders r31x29 / r26.5x29 / r21x1 / r12.5x1 / r11.6x58; keyway_bottom_y=16.5"
+ },
+ "A_housing": {
+  "nodes": 84,
+  "sketch_count": 28,
+  "faces": 128,
+  "volume_mm3": 5895545.33,
+  "bbox_mm": [
+   -150.0,
+   -308.0,
+   -160.0,
+   150.0,
+   308.0,
+   0.0
+  ],
+  "bodies": 1,
+  "sketch_audit": {
+   "status": "fail",
+   "sketches": 28,
+   "fully_defined": 28,
+   "defined_ratio": 1.0,
+   "zero_constraint": 0,
+   "centerline_missing": [
+    "草图9",
+    "草图15",
+    "草图16",
+    "草图17",
+    "草图18",
+    "草图25"
+   ],
+   "datum_issues": [],
+   "driven_dimensions_count": 0,
+   "problems": [
+    "对称草图缺过原点构造中心线: 草图9, 草图15, 草图16, 草图17, 草图18"
+   ]
+  },
+  "geometry_audit_vs_Bspec": {
+   "status": "fail",
+   "detail": "faces=128 expected 139±4; oil hole air cylinder 11/30 solid at boss outer part; solid_points 8/8 ok; other air ok"
+  },
+  "build_seconds": 172.2,
+  "fillet": 0,
+  "oil_boss": "horizontal φ30×12 blind extrusion + φ16×28 hole cut from wall plane (boss outer 12mm not drilled)",
+  "settings_changed": {}
+ },
+ "B_housing": {
+  "nodes": 85,
+  "sketch_count": 25,
+  "faces": 139,
+  "volume_mm3": 5872411.7,
+  "bbox_mm": [
+   -150.0,
+   -308.0,
+   -160.0,
+   150.0,
+   308.0,
+   0.0
+  ],
+  "bodies": 1,
+  "sketch_audit": {
+   "status": "pass",
+   "sketches": 25,
+   "fully_defined": 25,
+   "defined_ratio": 1.0,
+   "zero_constraint": 0,
+   "centerline_missing": [],
+   "datum_issues": [],
+   "driven_dimensions_count": 0,
+   "problems": []
+  },
+  "geometry_audit": {
+   "status": "pass",
+   "faces": 139,
+   "volume_mm3": 5872411.7,
+   "mesh_triangles": 4354,
+   "air_points": 1485,
+   "air_blocked": 0,
+   "solid_points": 8,
+   "solid_missing": 0
+  },
+  "build_seconds": 246.1,
+  "fillet": 3,
+  "oil_boss": "30° tilted datum + φ30×12 UpToBody(+8510) + φ16 ThroughNext(-4278); drain φ16.5 ThroughNext(-1711)",
+  "settings_guard": "restored 19 items"
+ },
+ "difference_housing": {
+  "volume_A_minus_B_mm3": 23133.63
+ },
+ "extended_rounds": {
+  "01_端盖": {
+   "A": {
+    "sketches": 4,
+    "fully_defined": 4,
+    "sketch_audit": "FAIL (草图4 对称孔组缺过原点构造中心线)",
+    "geometry_audit": "PASS (air90 被堵0, solid8 缺0)",
+    "faces": 10,
+    "volume_mm3": 202444.23,
+    "bbox_mm": [
+     -70,
+     -70,
+     -22,
+     70,
+     70,
+     0
+    ],
+    "method": "4 草图全定义；中心孔/孔组盲深；无草图镜像"
+   },
+   "B": {
+    "sketches": 4,
+    "fully_defined": 4,
+    "sketch_audit": "OK 4/4",
+    "geometry_audit": "PASS",
+    "faces": 10,
+    "volume_mm3": 202444.23,
+    "bbox_mm": [
+     -70,
+     -70,
+     -22,
+     70,
+     70,
+     0
+    ],
+    "method": "止口/法兰 guard；中心孔 ThroughAll；4 孔种子+两次草图镜像（过原点轴）→ThroughNext 穿法兰"
+   }
+  },
+  "02_斜油路块": {
+   "A": {
+    "sketches": 4,
+    "fully_defined": 4,
+    "sketch_audit": "OK 4/4",
+    "geometry_audit_vs_Bspec": "FAIL (bbox y=62 vs 67.89；30°斜油孔轴线 2/35 点实心；斜凸台环侧点空)",
+    "faces": 14,
+    "volume_mm3": 340077.06,
+    "bbox_mm": [
+     -60,
+     -50,
+     -60,
+     60,
+     62,
+     0
+    ],
+    "method": "无倾斜基准面封装→水平凸台 φ30×12 盲拉 + 水平孔 φ16×28"
+   },
+   "B": {
+    "sketches": 4,
+    "fully_defined": 4,
+    "sketch_audit": "OK 4/4",
+    "geometry_audit": "PASS (air95 被堵0, solid3 缺0)",
+    "faces": 14,
+    "volume_mm3": 339828.57,
+    "bbox_mm": [
+     -60,
+     -50,
+     -60,
+     60,
+     67.89,
+     0
+    ],
+    "method": "腔底面偏置 Z=-24 + Y=50 → 交线轴 → 30°斜基准面（dot=1.0000）→ 法向偏 12 端面；凸台 UpToBody +8483；斜孔 ThroughNext -4270"
+   }
+  },
+  "03_对称多孔板": {
+   "A": {
+    "sketches": 3,
+    "fully_defined": 3,
+    "sketch_audit": "FAIL (草图3 对称孔组缺过原点构造中心线)",
+    "geometry_audit": "PASS (air105 被堵0, solid8 缺0)",
+    "faces": 11,
+    "volume_mm3": 365701.95,
+    "bbox_mm": [
+     -90,
+     -70,
+     -16,
+     90,
+     70,
+     0
+    ],
+    "method": "4 孔同草图 4 圆；盲深切 16"
+   },
+   "B": {
+    "sketches": 3,
+    "fully_defined": 3,
+    "sketch_audit": "OK 3/3",
+    "geometry_audit": "PASS",
+    "faces": 11,
+    "volume_mm3": 365701.95,
+    "bbox_mm": [
+     -90,
+     -70,
+     -16,
+     90,
+     70,
+     0
+    ],
+    "method": "过原点十字构造线 + 种子孔 + 草图线性阵列 2×2；中心孔 ThroughAll + 4 孔 ThroughNext"
+   }
+  }
+ }
+}

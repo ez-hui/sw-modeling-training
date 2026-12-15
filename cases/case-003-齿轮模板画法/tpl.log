@@ -1,0 +1,17 @@
+[   0.01s] ok    复制标准件副本 {"size": 242232}
+已连接 SolidWorks（ProgID: SldWorks.Application）
+当前没有打开的文档
+已打开: out/case-002\模板.SLDPRT
+[   9.16s] ok    打开副本 {}
+[  20.75s] ok    改方程式 {}
+[  20.88s] ok    打开轮毂/键槽/齿根圆角 {"HubNearOne": "已恢复", "Keyway": "已恢复", "RootFillets": "已恢复"}
+[  22.31s] ok    重建 {"bbox": [0.0, -31.0, -31.0, 15.0, 30.849, 30.969], "volume": 37849.97, "faces": 51}
+[  22.38s] warn  齿顶倒角C2 {"error": "com_error(-2147352571, '类型不匹配。', None, 2)"}
+[  22.38s] warn  退回末尾 {"error": "com_error(-2147352571, '类型不匹配。', None, 2)"}
+[  23.34s] ok    退回后状态 {"bbox": [0.0, -31.0, -31.0, 15.0, 30.849, 30.969], "faces": 51}
+保存成功: out/case-002\模板.SLDPRT
+.STEP 导出成功: out/case-002\模板.STEP
+[  24.14s] ok    保存 {"size": 243993}
+[  24.14s] ok    导出STEP {"size": 142099}
+[  24.68s] ok    四视图 {"count": 4}
+done -> out/case-002\模板.SLDPRT
