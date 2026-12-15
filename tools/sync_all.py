@@ -74,13 +74,18 @@ def rebuild_publish(src, publish_root):
     stage = os.path.join(publish_root, NAME)
     os.makedirs(stage, exist_ok=True)
     n = copy_tree(src, stage)
-    for dp, dirs, files in os.walk(stage, topdown=False):
+    # 清理多余文件/空目录时跳过 .git / __pycache__ 等（发布目录可能是 git 工作副本）
+    for dp, dirs, files in os.walk(stage, topdown=True):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for f in files:
             full = os.path.join(dp, f)
             rel = os.path.relpath(full, stage)
             if not os.path.isfile(os.path.join(src, rel)):
                 os.remove(full)
+    for dp, dirs, files in os.walk(stage, topdown=False):
         for d in dirs:
+            if d in SKIP_DIRS:
+                continue
             full = os.path.join(dp, d)
             rel = os.path.relpath(full, stage)
             if not os.path.isdir(os.path.join(src, rel)):
@@ -91,8 +96,11 @@ def rebuild_publish(src, publish_root):
     zpath = os.path.join(publish_root, NAME + "-v1.0.zip")
     ztmp = zpath + ".tmp"
     with zipfile.ZipFile(ztmp, "w", zipfile.ZIP_DEFLATED) as z:
-        for dp, _, fs in os.walk(stage):
+        for dp, dirs, fs in os.walk(stage):
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
             for f in fs:
+                if f.endswith(".pyc") or f in SKIP_FILES:
+                    continue
                 full = os.path.join(dp, f)
                 z.write(full, os.path.relpath(full, publish_root).replace(os.sep, "/"))
     os.replace(ztmp, zpath)
