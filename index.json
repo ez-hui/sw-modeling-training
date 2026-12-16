@@ -634,7 +634,7 @@
   },
   {
    "question": "别人用 skill 做的 rebuild_v2 减速器箱体/箱盖/轴/齿轮连接远差于本地（三角筋、轴承座怪、MidPlane 300mm 切穿箱盖、轴段缺、齿轮无孔、无审计）怎么解决",
-   "answer": "复核实测坏包：01_箱座 16 草图 0 全定义 0 尺寸 15 拉伸=11 MidPlane+4 双向贯穿；02_箱盖 11 草图 0 全定义 2 实体 3 个 MidPlane 切除（含 300mm）；轴 8/7/9 草图仅 2 张键槽全定义；无 audit json。v1.1.0：重写第8要则（默认 Blind、贴壁 UpToBody、对称一边+镜像、禁 MidPlane 切除/双向贯穿默认、阵列按机械设计）；新增 tools/feature_audit.py 并入 delivery_gate（坏件 FAIL、测试箱座1 PASS）；ref17 增 §0.5 G01~G06（弧形箱盖/矩形直筋/一体轴承座/无功能孔）；新增 references/18（齿轮轴分开型孔+键槽、轴段表逐段、逐件闭环）；§-0 加多零件输出克制；模板/index/CHANGELOG/VERSION 同步",
+   "answer": "复核实测坏包：01_箱座 16 草图 0 全定义 0 尺寸 15 拉伸=11 MidPlane+4 双向贯穿；02_箱盖 11 草图 0 全定义 2 实体 3 个 MidPlane 切除（含 300mm）；轴 8/7/9 草图仅 2 张键槽全定义；无 audit json。V1.0.0 正式：重写第8要则（默认 Blind、贴壁 UpToBody、对称一边+镜像、禁 MidPlane 切除/双向贯穿默认、阵列按机械设计）；新增 tools/feature_audit.py 并入 delivery_gate（坏件 FAIL、测试箱座1 PASS）；ref17 增 §0.5 G01~G06（弧形箱盖/矩形直筋/一体轴承座/无功能孔）；新增 references/18（齿轮轴分开型孔+键槽、轴段表逐段、逐件闭环）；§-0 加多零件输出克制；模板/index/CHANGELOG/VERSION 同步",
    "why": "旧第8要则与 sw_extrude 用 symmetric→MidPlane 诱导整件 MidPlane 滥用；旧审计只查草图/几何，查不出终止类型滥用、实体数、齿轮缺孔、轴段缺段；坏例也没跑门禁。修复要点：把能力清单变回默认给定深度、镜像替代 MidPlane、把特征选型与配合缺口纳入机器门禁"
   }
  ],

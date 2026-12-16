@@ -268,7 +268,8 @@
   4) `index.json` 增 `security_notice` 与 decision；VERSION → **1.0.4**。
 - **未改**：发布包文件结构 / 脚本清单不变（用户选择）；三处 sync_all 差异 0；GitHub main + Release v1.0.4。
 
-### 追加 33（2026-12-16 21:55 · v1.1.0：特征选型红线重写 + feature_audit 并入交付门禁 + 箱体防丑/齿轮轴-轴段/多零件配套）
+### 追加 33（2026-12-16 21:55 · V1.0.0 正式发布：特征选型红线重写 + feature_audit 并入交付门禁 + 箱体防丑/齿轮轴-轴段/多零件配套）
+- **版本说明**：按用户要求，对外统一为 **V1.0.0**；此前内部迭代 v1.0.1~v1.0.4 不再单独发布（旧 Release 删除），GitHub 仅保留本 V1.0.0 正式 Release。
 - **背景（用户反馈坏例）**：别人用本包做的 `rebuild_v2_减速器总装_完整.zip` 远差于本地：箱座加强筋三角、轴承座像外贴马鞍、箱盖被「两侧对称 300mm 切除」切出大洞、齿轮（轴分开型）无中心孔/键槽悬在轴旁、轴段不做、无审计就交付。
 - **实测复核（SW 打开坏/好件读特征树）**：
   - 坏 `01_箱座`：16 草图 0 全定义、0 尺寸；15 拉伸 = 11 个 MidPlane（9 凸台+2 切除）+ 4 个双向贯穿；无审计 JSON。
@@ -282,4 +283,4 @@
   3) **箱体防丑红线**（ref17 新增 §0.5 G01~G06 + 改 D04/D10/C01）：箱盖弧形拱顶（禁方块盒）、加强筋矩形直筋（禁三角/楔形）、轴承座与箱壁一体（R_b=R孔+2.5~3.5δ、内端不凸入内腔、禁马鞍块）、无功能孔禁止、特征选型红线、黄金样例；`templates/reducer_housing_checklist.json` 同步条目名/红线/验证。
   4) **新增 `references/18-多零件配合与特征选型红线.md`**：坏例实测表；特征选型红线表；箱体外形摘要；**齿轮轴分开型**（齿轮必须有轴孔+键槽+轮毂，轴有对应键槽+轴向定位，键独立零件；交付 `[配合对]` 表）；**轴段表**逐段建模不得省段；多零件逐件过三闸门才下一件。
   5) **§-0 输出克制** 增第 6 条：多零件输出更省、单件未过 `delivery_gate.py` 不得开始下一件。
-  6) `references/20` 新增 **K8**；`index.json` 增 `feature_selection_rule` / `gear_shaft_pair_rule` / `tools.feature_audit`、更新 `extrude_types_rule` / `housing_feature_rule` / `tools.delivery_gate` / ref18 / decision；README 目录/三闸门/选型红线；VERSION → **1.1.0**。
+  6) `references/20` 新增 **K8**；`index.json` 增 `feature_selection_rule` / `gear_shaft_pair_rule` / `tools.feature_audit`、更新 `extrude_types_rule` / `housing_feature_rule` / `tools.delivery_gate` / ref18 / decision；README 目录/三闸门/选型红线；VERSION → **1.0.0**（正式）。
