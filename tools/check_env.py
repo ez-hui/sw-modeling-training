@@ -10,10 +10,10 @@
 四档：
     L2   有底座（solidworks-automation）        → 直接按 §-1 开工门建模
     L1   无底座，但有自研 tools/sw_min          → 用 sw_min 建模
-    L1.5 有 SW+Python 但无底座                   → 运行 install_guide 引导安装
-    L0   连 SW / Python 都没有                   → 指令单模式（输出步骤，不自动建模）
+    L1.5 有 SW+Python 但无底座                   → ⛔ 禁止开工：必须 install_guide 弹窗引导 + 停止
+    L0   连 SW / Python 都没有                   → ⛔ 禁止开工：指令单模式（输出步骤，不自动建模）
 
-返回码：0 = 可直接建模（L2/L1）；1 = 需引导或降级（L1.5/L0）
+返回码：0 = 可直接建模（L2/L1）；1 = 禁止开工（L1.5/L0：必须按 SKILL §-3 弹窗引导并输出阻断卡）
 """
 from __future__ import annotations
 
@@ -96,10 +96,11 @@ def advice(r):
     if t == "L1":
         return ["用自研 tools/sw_min 建模（按 §-1 开工门）"]
     if t == "L1.5":
-        return ["运行 python tools/install_guide.py  —— 弹窗 + 桌面生成安装说明",
-                "装完：重新加载客户端 → 重跑 python tools/check_env.py → 判 L2 后按 SKILL.md §-1 建模",
-                "不想装：直接说“用指令单模式”（L0）→ 按 references/90-L0指令单模式.md 输出指令单"]
-    return ["缺少 SolidWorks 或 pywin32：走 L0 指令单模式（按 references/90-L0指令单模式.md 输出，不调用 API）",
+        return ["⛔ 禁止开工（不是灰色地带）：不输出开工卡、不调用任何 SW API / 自写 win32com / COM；禁止用自建校验替代审计",
+                "必须立即运行：python tools/install_guide.py —— 弹窗（不要加 --no-gui）+ 桌面生成安装说明",
+                "然后停止：按 SKILL.md §-3 输出阻断卡，等用户决定装底座或改用 L0 指令单",
+                "装完：重新加载客户端 → 重跑 python tools/check_env.py → 判 L2 后才按 SKILL.md §-1 开工卡建模"]
+    return ["⛔ 禁止开工：缺少 SolidWorks 或 pywin32 → 走 L0 指令单模式（按 references/90-L0指令单模式.md 输出，不调用 API）",
             "（需要自动建模：装 SolidWorks + Python + pywin32，再重跑本脚本）"]
 
 
@@ -115,6 +116,8 @@ def render(r):
              "  %s 自研 sw_min            %s" % (mark(r["sw_min"]), r["sw_min"]),
              "",
              "判定：%s" % r["tier"]]
+    if r["tier"] in ("L1.5", "L0"):
+        lines.append("结论：⛔ %s 禁止开工 —— 不出开工卡、不调用任何 SW API（含 raw win32com/COM），必须按 SKILL §-3 处理。" % r["tier"])
     for line in advice(r):
         lines.append("下一步：%s" % line)
     return "\n".join(lines)

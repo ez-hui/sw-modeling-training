@@ -1,7 +1,7 @@
 {
  "schema": "sw-modeling-training/3",
  "repository": "https://github.com/ez-hui/sw-modeling-training",
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "language_neutral": true,
  "entrypoint": "SKILL.md",
  "load_policy": "任何建模任务第一动作：读 SKILL.md §-1 开工门并输出「开工卡」（对称性判定 / 落笔点 / 主基准），再读 SKILL.md §0 八要则；每个草图在 with 块内调用 tools/sketch_guard.require_defined() 通过才退出。其余按 task 字段定位 1 个 reference 或 1 个 case；不要全量加载。 判 L0 时按 references/90-L0指令单模式.md 输出指令单。",
@@ -599,6 +599,11 @@
    "question": "为了发布卖点，再做几组两两对比建模（除箱座/齿轮外）",
    "answer": "新增扩展对比 3 组：端盖（对称法兰+4×PCD 孔）、斜油路块（30° 斜凸台+斜孔）、对称多孔板（2×2 孔组）；A 仅底座、B 经验包+底座；模型/截图入 对比实验\\扩展对比\\01~03 各自两组文件夹",
    "why": "端盖/多孔板几何一致但 A sketch_audit FAIL（缺过原点中心线）B OK；斜油路块 A 退化为水平凸台+直孔、geo FAIL（bbox/斜孔轴线/环侧点），B sw_datum 30°斜面 + UpToBody + ThroughNext geo PASS；证明经验包卖点在可审计性与难特征封装"
+  },
+  {
+   "question": "外部用户反馈：L1.5 环境下跳过 §-3 弹窗引导与停止、用 raw COM 硬做、sketch_audit 报错用自建校验替代、审计未执行只写脚注",
+   "answer": "把 L1.5 明确为禁止开工档：SKILL 硬门/§-3 触发含 L1.5 且新增阻断卡；check_env L1.5/L0 打印 ⛔ 禁止开工(exit 1)；install_guide 单独 --no-gui 拒绝(exit 2，仅 --no-gui --test-only 测试)；sketch_audit/geometry_audit 缺底座 exit 2 并给处理步骤；第 5 要则加红线：审计未执行=未完成，禁止自建校验替代，限制项必须置顶；PROMPT_PACK/README/安装与验收/references/20 K6 同步",
+   "why": "旧 §-3 只提 L0/L1，L1.5 被解释成灰色地带；工具链不完整时底座 API 与双审计都不可用，继续建模会让交付无审计兜底；加固后用 check_env --simulate-no-base 实测输出阻断、install_guide --no-gui 被拒绝、无底座 sketch_audit 退出码 2"
   }
  ],
  "tools": {
@@ -909,5 +914,24 @@
   "tool": "tools/sw_extrude.py",
   "oil_port_rule": "油标尺孔/油塞孔/放油孔/回油孔/座孔/过孔等穿壁入腔孔：首选 through_next（自动穿凸台+壁、止于内壁面，整圈切穿，不用瞎拍盲深）；through_all 用于贯穿多层；through_all_both 用于内部面双向；只有真正盲孔（螺纹底孔/定位销盲孔）才 blind+标准深度/公式并加 solid_point/air_cylinder 验证",
   "decision_gate": "每个拉伸凸台/切除创建前必须输出 [终止类型决策] 特征｜场景｜选用｜目标｜为什么不用Blind（若选Blind）｜校验；可用 sw_extrude.recommend_end_condition(kind,situation) 获取建议"
+ },
+ "env_gate_rule": {
+  "tiers": {
+   "L2": "可开工",
+   "L1": "有 sw_min 可开工（当前未实现）",
+   "L1.5": "禁止开工",
+   "L0": "禁止开工"
+  },
+  "rule": "check_env 退出码 0 且判 L2（或 L1 有 sw_min）才允许出开工卡并调用 SW API；判 L1.5/L0 必须：运行 tools/install_guide.py（必须弹窗，禁止 --no-gui）→ 输出 §-3 阻断卡 → 停止等用户安装；判到 L2 前不建任何特征、不交付",
+  "forbidden": [
+   "L1.5/L0 下输出开工卡后继续建模",
+   "绕过底座自写 win32com/COM/Dispatch 硬做",
+   "用自建数值校验替代 sketch_audit / geometry_audit",
+   "用 --no-gui/--html/--out 绕过弹窗",
+   "先建完再在交付文档脚注写「审计未执行」"
+  ],
+  "audit_redline": "sketch_audit / geometry_audit 任一因缺底座、导入报错、未运行或退出码非 0 = 交付未完成；不得用自建校验或口头说明替代；限制/未完成项必须置顶，不得只写脚注",
+  "tools": "check_env.py（L1.5/L0 打印 ⛔ 禁止开工，exit 1）；install_guide.py（单独 --no-gui 拒绝，需 --no-gui --test-only）；sketch_audit.py / geometry_audit.py（缺底座 exit 2 + 处理步骤）",
+  "evidence": "2026-12-16 外部用户反馈：L1.5 跳过 install_guide 直接用 raw COM 完成装配修复、sketch_audit RuntimeError 被自建校验替代、事后才补 --no-gui；已按上表加固并实测 exit 1/2 行为"
  }
 }

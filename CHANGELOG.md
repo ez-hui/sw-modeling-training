@@ -224,3 +224,15 @@
 - 用户要求发布到 GitHub（开源），并突出经验包卖点。
 - README 顶部新增「开源 · MIT」标识与「为什么值得装（卖点）」：双审计（草图 + 几何功能体检）、A/B 同参数对比拦截的真实翻车（箱座/斜油路块/端盖/对称多孔板/齿轮/Toolbox）、强制流程、难特征现成套路（倾斜基准面/终止类型/对称阵列）、中文机械设计领域包。
 - 发布流程：GitHub 公开仓库 https://github.com/ez-hui/sw-modeling-training （`main` 分支，Public，MIT，Copyright (c) 2026 ez-hui）；`发布/sw-modeling-training` = git 工作副本；zip 与源/C盘技能同步。
+
+### 追加 29（2026-12-16 14:40 · 按外部用户反馈加固 L1.5 环境硬阻断与审计红线）
+- **反馈来源**：外部用户《规范执行问题复盘(1).md》（2026-12-16，二级减速器装配修复）：`check_env.py` 判 L1.5 后未按 §-3 弹窗+引导+停止，直接用 win32com 底层 COM 完成装配修复；`sketch_audit.py` 因缺底座抛 RuntimeError，只用口头「自建数值校验替代」；事后补 `install_guide.py --no-gui`（仍无弹窗）；交付文档把「草图审计未执行」写成备注而非置顶限制。
+- **根因**：旧 §-3 触发只写「L0，或 L1 但用户想用现成能力」，未明含 L1.5；check_env 只给「下一步」没给「⛔ 禁止开工」；install_guide 可随意 --no-gui；审计脚本缺底座抛裸 RuntimeError；交付文档无置顶限制要求。
+- **修改**：
+  1) `SKILL.md`：调用顺序硬门/§-1 第 0 步明确「L2/L1 才可开工；L1.5/L0 禁止开工（含 raw win32com/COM）」；重写 §-3 触发含 L1.5，新增**阻断卡**模板（判级/已执行/阻断原因/禁止事项/请用户选择/当前状态）；开工卡表增加「环境判级 L2」行；第 5 要则加红线「审计未执行=交付未完成，禁止自建校验替代，限制项必须置顶」；description 补 L1.5 阻断；
+  2) `tools/check_env.py`：L1.5/L0 输出「结论：⛔ 禁止开工」+ 强制四步动作（install_guide 弹窗 → 阻断卡 → 停止），退出码仍 1；
+  3) `tools/install_guide.py`：单独 `--no-gui` 直接拒绝（退出码 2）；新增 `--test-only` 仅测试用；弹窗文案加「判到 L2 前不得建模」；结束打印停止提示；
+  4) `tools/sketch_audit.py` / `tools/geometry_audit.py`：缺底座/导入失败时打印处理步骤并退出码 2（不再抛裸 RuntimeError）；`tools/sw_bootstrap.py` 报错补 SKILL §-3 提示；
+  5) `PROMPT_PACK.md` 判级表/阻断卡/命令同步（去掉 `[--no-gui]` 推荐，加 geometry_audit）；`README.md` 强制流程与已知限制补充；`安装与验收.md` 排查表增加 L1.5 行；`references/20-坑清单.md` 新增 **K6**（本次反馈全记录与对策）；
+  6) `index.json` 新增 `env_gate_rule` 与 decision，`updated=2026-12-16`；本节 CHANGELOG。
+- **实测**：`check_env.py --simulate-no-base` → L1.5 + ⛔ 禁止开工（exit 1）；`install_guide.py --no-gui` → 拒绝（exit 2）；`install_guide.py --no-gui --test-only` → 正常；临时目录模拟无底座运行 `sketch_audit.py` → 打印处理步骤（exit 2）；`py_compile` 全过。

@@ -106,7 +106,9 @@ def ensure_sw_path(verbose=False):
             "  3. 从脚本目录向上 6 层、每层向下扫 2 层\n"
             "  4. %USERPROFILE%\\.workbuddy\\skills\\solidworks-automation\\scripts\n"
             "解决：把 solidworks-automation 文件夹放到训练包旁边（同级），或设环境变量：\n"
-            f'  set {ENV_VAR}=<你的路径>\\solidworks-automation\\scripts'
+            f'  set {ENV_VAR}=<你的路径>\\solidworks-automation\\scripts\n'
+            "规范（SKILL §-3）：缺底座=L1.5，禁止开工（不得用 raw COM 硬做/不得用自建校验替代审计）；\n"
+            "先运行 python tools\\install_guide.py（必须弹窗，不要加 --no-gui）→ 装好后重跑 check_env.py 判 L2。"
         )
     if scripts not in sys.path:
         sys.path.insert(0, scripts)

@@ -67,10 +67,13 @@ if HERE not in sys.path:
 try:
     from sw_bootstrap import ensure_sw_path  # noqa: E402
     ensure_sw_path()
-except ImportError:
-    pass
-
-from sw_connect import mm, get_com_member as g  # noqa: E402
+    from sw_connect import mm, get_com_member as g  # noqa: E402
+except (ImportError, RuntimeError) as _exc:
+    print("[geometry_audit] ⛔ 环境不满足，无法体检：%s" % _exc)
+    print("[geometry_audit] 处理：运行 python tools\\install_guide.py（必须弹窗，不要加 --no-gui）→ 装好底座 → "
+          "重跑 check_env.py 判 L2 → 再重跑本体检。")
+    print("[geometry_audit] 红线：缺环境时禁止用自建校验替代审计，禁止交付已建模型（SKILL §-3 / 第 5 要则）。")
+    raise SystemExit(2)
 
 
 # ---------------------------------------------------------------- 基础统计

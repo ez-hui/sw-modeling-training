@@ -10,9 +10,11 @@
 
 用法：
     python tools/install_guide.py                 # 正常：弹窗（若可行）+ 写桌面
-    python tools/install_guide.py --no-gui        # 只写文件 + 打印
     python tools/install_guide.py --out <目录>     # 指定输出目录（测试用）
     python tools/install_guide.py --html         # 同时生成可点链接的 .html 版说明
+    python tools/install_guide.py --no-gui --test-only   # 仅自动化测试：无弹窗；单独 --no-gui 会被拒绝（退出码 2）
+
+⚠ 规范：L1.5/L0 必须弹窗引导并停止（SKILL §-3）；禁止用 --no-gui 绕过弹窗、禁止引导后继续建模。
 """
 from __future__ import annotations
 
@@ -158,7 +160,8 @@ def popup(text_path):
     先试 tkinter（有则用），没有则用 Windows 自带 MessageBoxW（ctypes，不依赖 tkinter）。
     """
     title = "检测到未安装 SolidWorks 自动化技能"
-    msg = ("本经验包是规则层，需要底座（SolidWorks 自动化技能）才能自动建模。\n\n"
+    msg = ("本经验包是规则层，需要底座（SolidWorks 自动化技能）才能自动建模。\n"
+           "安装完成并重跑 check_env 判到 L2 之前，Agent 不得开始建模。\n\n"
            "· 点【是】：查看安装说明（已写到桌面，见下方路径）\n"
            "· 点【否】：先用「指令单模式」（我输出逐步建模指令，不自动建模）\n\n"
            "说明文件：%s" % (text_path or "（写入失败）"))
@@ -188,10 +191,17 @@ def popup(text_path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--no-gui", action="store_true", help="不弹窗，只写文件 + 打印")
+    ap.add_argument("--no-gui", action="store_true", help="不弹窗（仅测试；必须同时加 --test-only）")
+    ap.add_argument("--test-only", action="store_true", help="确认仅用于自动化测试（配合 --no-gui）")
     ap.add_argument("--out", default="", help="指定输出目录（缺省：桌面）")
     ap.add_argument("--html", action="store_true", help="同时在同目录生成可点链接的 .html 版说明")
     args = ap.parse_args(argv)
+
+    if args.no_gui and not args.test_only:
+        print("[guide] 拒绝：按 SKILL §-3，L1.5/L0 引导必须弹窗；禁止用 --no-gui 绕过。")
+        print("[guide] 请直接运行：python tools/install_guide.py")
+        print("[guide] （--no-gui 仅限自动化测试，且必须同时加 --test-only）")
+        return 2
 
     path = write_guide(args.out or None)
     print("[guide] 说明文件:", path or "写入失败")
@@ -216,6 +226,7 @@ def main(argv=None):
             os.startfile(path)  # noqa: S606 — 打开 txt 给用户看
         except Exception:
             pass
+    print("[guide] 按 §-3：引导完成 → 输出阻断卡并停止；判到 L2 前禁止调用任何 SW API / raw COM 建模。")
     return 0
 
 

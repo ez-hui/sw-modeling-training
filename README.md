@@ -32,7 +32,7 @@
 
 ### 3. 强制流程：把「碰运气」变成「走流程」
 
-声明已加载 → `check_env` 判级 → 开工卡 → 逐草图 `sketch_guard.require_defined` → 逐特征 `[feat N]` 汇报 → 过定义复核 → `settings_guard` 设置只读（19 项快照/还原/回读）→ 保存前几何自检 → 双审计 → 截图目检。
+声明已加载 → `check_env` 判级 → **环境不是 L2/L1 → 阻断卡 + 停止**（§-3：跑 `install_guide.py` 必须弹窗，禁止 `--no-gui`、禁止用 raw COM 硬做、禁止用自建校验替代审计）→ L2 才输出开工卡 → 逐草图 `sketch_guard.require_defined` → 逐特征 `[feat N]` 汇报 → 过定义复核 → `settings_guard` 设置只读（19 项快照/还原/回读）→ 保存前几何自检 → 双审计 → 截图目检。
 
 ### 4. 难特征有现成套路（不是「只会给定深度」）
 
@@ -122,7 +122,8 @@ sw-modeling-training/
 
 ## 已知限制
 
-- **L1（自研 `sw_min`）未实现**：`check_env` 会显示 `-- 自研 sw_min False`；无底座时走 L1.5（引导装原厂底座）或 L0（指令单）。
+- **L1（自研 `sw_min`）未实现**：`check_env` 会显示 `-- 自研 sw_min False`；无底座时 **L1.5 必须阻断**（弹窗引导 + 桌面说明 + 停止，禁止 raw COM 硬做），或由用户选择 L0（指令单）。
+- **L1.5/L0 硬阻断（2026-12-16 按用户反馈加固）**：`check_env` 明确打印「⛔ 禁止开工」；`install_guide --no-gui` 单独使用会被拒绝（仅 `--no-gui --test-only` 供自动化测试）；`sketch_audit` / `geometry_audit` 缺底座时直接退出码 2 并给出处理步骤，不再抛裸 `RuntimeError`。
 - **Toolboxskill**：需本机合法授权的 SolidWorks（含 Toolbox）；仅在 SW 2025 SP0.0 + GB 库验证，其它版本/标准库/路径可能失败（见其 SKILL.md 顶部声明）。
 - **旧案例脚本**（case-001~010、`tools/build_housing_v*`）：训练过程记录，已脱敏并通过 `py_compile` 语法检查，**未逐个在 SolidWorks 复跑**；默认输出 `out/...`，多数需底座，按需自行调整。
 - 过定义状态 4/5/6/7 的分支用测试桩验证（SW 把重复尺寸自动转从动、状态仍为 3，不易用 API 造真红色过定义）。

@@ -17,9 +17,22 @@
 | 判定 | 含义 | 动作 |
 |---|---|---|
 | **L2** | 有 SolidWorks + Python/pywin32 + 底座（solidworks-automation） | 按 §2 开工门建模 |
-| **L1.5** | 有 SW+Python，没有底座 | `python tools/install_guide.py`（弹窗+桌面安装说明）；装完重载客户端 → 重跑 `check_env.py` 判 L2；不装就走 L0 |
-| **L0** | 没 SW / 没 Python / 没 pywin32 | 不调用 API，输出 **L0 指令单**（§7） |
+| **L1.5** | 有 SW+Python，没有底座 | ⛔ **禁止开工**（不出开工卡、不调任何 SW API / raw COM）：立即 `python tools/install_guide.py`（必须弹窗 + 桌面安装说明，**禁止 `--no-gui`**）→ 输出**阻断卡**（§2 后）→ 停止等用户安装；装完重载客户端 → 重跑 `check_env.py` 判 L2 才开工；不装走 L0 |
+| **L0** | 没 SW / 没 Python / 没 pywin32 | ⛔ 不调用 API、不出开工卡；说明缺什么 + 输出 **L0 指令单**（§7） |
 | L1 | 自研 sw_min | 当前版本未实现，忽略；按 L1.5/L0 处理 |
+
+> **L1.5 不是灰色地带**：判 L1.5/L0 后禁止绕过底座自写 win32com / COM 硬做；禁止用「自建数值校验」替代 `sketch_audit` / `geometry_audit`；禁止先建完再在交付文档脚注写「审计未执行」。阻断卡照抄：
+>
+> | 项 | 内容 |
+> |---|---|
+> | 环境判级 | L1.5（缺 `solidworks-automation/scripts`）/ L0（缺 …） |
+> | 已执行 | `check_env.py`；`install_guide.py` 弹窗结果：__；桌面说明：`<路径>` |
+> | 阻断原因 | 工具链不完整，底座 API / `sketch_audit` / `geometry_audit` 不可用；禁止开工 |
+> | 禁止事项 | 未判 L2 前：不调用任何 SW API / raw COM；不用自建校验替代审计；不交付模型 |
+> | 请用户选择 | ① 安装 `solidworks-automation` → 重载客户端 → 重跑 `check_env.py` 到 L2 后开工；② 先用 L0 指令单模式 |
+> | 当前状态 | **已停止，未建模、未交付** |
+>
+> 任何审计未执行 / 因缺环境报错 / 退出码非 0 = **交付未完成**；交付文档若仍有限制项，必须置顶【限制/未完成项】，禁止只写脚注或末尾备注。
 
 ## 2. 开工门（任何建模任务的第一动作）
 
@@ -30,6 +43,7 @@
 
 | 项 | 内容 |
 |---|---|
+| 环境判级 | **L2**（`check_env.py` 退出码 0；L1.5/L0 不出本卡，改出阻断卡） |
 | 零件 / 数据来源 | …（图纸号或参数表哪一行） |
 | 对称性判定 | 对称（左右/上下/中心）/ 非对称 —— 依据：… |
 | 落笔点 | 对称：中心线过原点、从原点起笔；非对称：包络四角之一与原点重合起笔 |
@@ -100,9 +114,10 @@
 ## 6. 工具命令（有环境时）
 
 ```bash
-python tools\check_env.py                     # 判级 L2/L1.5/L0
-python tools\install_guide.py [--no-gui]      # 无底座：弹窗 + 桌面安装说明
-python tools\sketch_audit.py <目录|SLDPRT> --json out.json   # 交付前审计
+python tools\check_env.py                     # 判级 L2/L1.5/L0；退出码 0 才可能是可开工档
+python tools\install_guide.py                 # 无底座：必须弹窗 + 桌面安装说明（禁止 --no-gui）
+python tools\sketch_audit.py <目录|SLDPRT> --json out.json   # 交付前审计之一
+python tools\geometry_audit.py <SLDPRT> --json geo.json      # 交付前审计之二（缺一则不得交付）
 ```
 
 ```python

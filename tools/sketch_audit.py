@@ -32,16 +32,21 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from sw_bootstrap import ensure_sw_path  # noqa: E402
-
-ensure_sw_path()
-
-from sw_connect import get_com_member as g  # noqa: E402
-from sw_sketch_quality import inspect_sketch  # noqa: E402
-from sw_session import SolidWorksSession  # noqa: E402
-from sketch_guard import (  # noqa: E402
-    analyze_dimensions, construction_centerline, sketch_bbox, status_label,
-)
+try:  # noqa: E402
+    from sw_bootstrap import ensure_sw_path
+    ensure_sw_path()
+    from sw_connect import get_com_member as g
+    from sw_sketch_quality import inspect_sketch
+    from sw_session import SolidWorksSession
+    from sketch_guard import (
+        analyze_dimensions, construction_centerline, sketch_bbox, status_label,
+    )
+except (ImportError, RuntimeError) as _exc:
+    print("[sketch_audit] ⛔ 环境不满足，无法审计：%s" % _exc)
+    print("[sketch_audit] 处理：运行 python tools\\install_guide.py（必须弹窗，不要加 --no-gui）→ 装好底座 → "
+          "重跑 check_env.py 判 L2 → 再重跑本审计。")
+    print("[sketch_audit] 红线：缺环境时禁止用自建校验替代审计，禁止交付已建模型（SKILL §-3 / 第 5 要则）。")
+    raise SystemExit(2)
 
 
 TOL = 1e-9          # 米，约 1e-6 mm

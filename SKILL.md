@@ -1,6 +1,6 @@
 ---
 name: sw-modeling-training
-description: "【SolidWorks/SW 建模先读·强制】只要用户要求用 SolidWorks（SW）建模、画草图、建零件、改模型、做装配、出工程图或建机械零件（箱座/箱体/轴/齿轮/端盖/法兰等），必须先加载本技能，再调用 solidworks-automation 或任何其他 SW 自动化技能/插件。本技能给出：调用顺序硬门（先声明已加载 + 开工卡）、建模八要则、草图原点与基准、草图全定义守卫 sketch_guard、双审计（草图 sketch_audit + 几何体检 geometry_audit）、设置只读守卫、圆角/倒角规则、无底座引导、坑清单与实测案例。未输出开工卡不得调用任何 SolidWorks API。"
+description: "【SolidWorks/SW 建模先读·强制】只要用户要求用 SolidWorks（SW）建模、画草图、建零件、改模型、做装配、出工程图或建机械零件（箱座/箱体/轴/齿轮/端盖/法兰等），必须先加载本技能，再调用 solidworks-automation 或任何其他 SW 自动化技能/插件。本技能给出：调用顺序硬门（先声明已加载 + 开工卡）、建模八要则、草图原点与基准、草图全定义守卫 sketch_guard、双审计（草图 sketch_audit + 几何体检 geometry_audit）、设置只读守卫、圆角/倒角规则、无底座引导、坑清单与实测案例。未输出开工卡不得调用任何 SolidWorks API；环境判 L1.5/L0 时禁止开工（不得用 raw COM 硬做），必须先弹窗引导并停止。"
 metadata: { "openclaw": { "os": ["win32"], "requires": { "anyBins": ["python"] } } }
 ---
 
@@ -21,14 +21,18 @@ metadata: { "openclaw": { "os": ["win32"], "requires": { "anyBins": ["python"] }
 用户提出上述任意请求时，**必须按这个顺序做，不许跳**：
 
 0. **声明已加载**：回复第一句先写「已加载 sw-modeling-training，按 §-1 开工门执行」；
-1. 跑 `python tools\check_env.py` 判级（L2 / L1.5 / L0）；
-2. 输出**开工卡**（§-1，少一项不许开建）；
+1. 跑 `python tools\check_env.py` 判级（L2 / L1.5 / L0；**退出码 0 才可能是可开工档**）。**只有 L2（或 L1 有 sw_min）才允许继续**；判 **L1.5 或 L0 → 立即停：不输出开工卡、不调用任何 SW API（包括自写 win32com / COM / `Dispatch("SldWorks.Application")`），转 §-3 弹窗引导并输出阻断卡**；
+2. 输出**开工卡**（§-1，少一项不许开建；**环境 L1.5/L0 时改输出 §-3 的阻断卡，不出开工卡**）；
 3. 才允许调用 **solidworks-automation** 或任何其他 SolidWorks 自动化技能 / 插件 / COM 脚本；
 4. 建模全程按本文件逐草图调用 `sketch_guard.require_defined`、逐特征输出 `[feat N]` 汇报；
-5. 交付前跑 `sketch_audit.py`（退出码 0 才放行）。
+5. 交付前跑 `sketch_audit.py` **和** `geometry_audit.py`（**两者退出码都为 0 才放行**；未跑/失败 = 未完成，禁止用自建数值校验替代）。
+
+> **L1.5 不是灰色地带。** “SolidWorks 能启动 + 有 pywin32，只是没底座” = **工具链不完整**，规范要求停止自动建模，
+> 按 §-3 运行 `install_guide.py`（必须弹窗，禁止 `--no-gui`）并等待用户安装；判到 L2 之前不建任何特征。
 
 **违规判定**：直接调用 `sw_part.extrude_boss / FeatureCut / sketch(...)` 等任何 SW API，而没有先输出开工卡 →
-立即停止，补开工卡后重做该步。**调用 solidworks-automation 不能替代本技能**：底座给的是「手」，
+立即停止，补开工卡后重做该步。**L1.5/L0 判级后仍调用任何 SW API（含自写 win32com/COM）或未执行双审计就交付 → 同样违规**，
+立即停止、补 §-3 阻断卡、不得把已建模型作为交付。**调用 solidworks-automation 不能替代本技能**：底座给的是「手」，
 本技能给的是「基准 / 尺寸 / 顺序 / 闸门」。
 
 > 只粘贴了 `PROMPT_PACK.md`（没有 skills 目录的客户端）时，同样按上面的顺序执行。
@@ -45,8 +49,10 @@ metadata: { "openclaw": { "os": ["win32"], "requires": { "anyBins": ["python"] }
 
 **顺序不可颠倒**
 
-0. 先跑 `python tools\check_env.py` 判级（L2 / L1 / L1.5 / L0）——不是 L2 就看 §-2 §-3 的处理；
-1. 读本节 + §0 七要则（尤其第 2 条“尺寸必须定义”、第 3 条“从原点起笔”）；
+0. 先跑 `python tools\check_env.py` 判级（L2 / L1 / L1.5 / L0）：
+   - **L2** → 可开工；**L1**（有 sw_min）→ 可用 sw_min 开工；
+   - **L1.5 / L0 → 停止：不出开工卡、不调用任何 SW API（含 raw win32com / COM），按 §-3 输出阻断卡**；
+1. 读本节 + §0 八要则（尤其第 2 条“尺寸必须定义”、第 3 条“从原点起笔”）；
 2. 输出下面的**开工卡**（少一项不许开建）；
 3. 建草图：`with sketch(...)` 块内画 → **块内**标完尺寸/关系 → 调 `tools/sketch_guard.py` 的
    `require_defined(m, symmetric=True/False)` → 通过才退出草图、才拉伸
@@ -78,6 +84,7 @@ metadata: { "openclaw": { "os": ["win32"], "requires": { "anyBins": ["python"] }
 
 | 项 | 内容 |
 |---|---|
+| 环境判级 | **L2**（`check_env.py` 退出码 0；L1.5/L0 不出本卡，改出 §-3 阻断卡） |
 | 零件 / 数据来源 | …（图纸号或参数表哪一行） |
 | 对称性判定 | 对称（左右/上下/中心）/ 非对称 —— 依据：… |
 | 落笔点 | **对称**：中心线过原点、从原点起笔；**非对称**：包络四角之一（左上/左下/右下/右上）与原点重合起笔 |
@@ -139,24 +146,47 @@ finally:
 
 ---
 
-## -3. 无底座时：先引导装原厂技能（别硬扛）
+## -3. 环境不满足（L1.5 / L0）：必须阻断 + 引导安装，禁止硬扛
 
-**触发**：判定没有 SolidWorks 自动化能力（L0，或 L1 但用户想用现成能力）。
+**触发（命中一条就必须走本节）**：
+- `check_env.py` 判 **L1.5**（有 SW + pywin32，但找不到 `solidworks-automation/scripts`）；
+- 判 **L0**（缺 SW / Python / pywin32）；
+- 任何守卫/审计脚本因缺底座导入失败（`sw_bootstrap` 报找不到 scripts）。
+
+> **L1.5 不是“可以用 COM 硬做”的灰色地带。** 判 L1.5 时工具链不完整：底座 API / `sketch_guard` / `sketch_audit` / `geometry_audit` 都不能正常运行，规范要求**停止自动建模**。禁止：
+> - 输出开工卡后继续建模；
+> - 绕过底座自写 win32com / COM / `Dispatch` 脚本硬做；
+> - 用「自建数值校验」替代 `sketch_audit.py` / `geometry_audit.py`；
+> - 用 `--no-gui` / `--html` / `--out` 绕过弹窗；
+> - 先把模型做完，再在交付文档脚注写「审计未执行」。
+
+**L1.5 正确动作（按顺序，缺一不可）**
 
 ```bash
-python tools\install_guide.py          # 有 GUI 会弹窗；无 GUI 自动降级
-python tools\install_guide.py --no-gui --out <目录>
-python tools\install_guide.py --html        # 同时生成可点链接的 .html 版说明（可选）
+python tools\install_guide.py          # 必须弹窗（不要加 --no-gui）；同时把《如何安装 SolidWorks 自动化技能.txt》写到桌面
+python tools\check_env.py --guide      # 也可：判 L1.5 时直接弹窗引导
 ```
 
-- **有 GUI**：弹窗「检测到未安装 SolidWorks 自动化技能」→【是】查看安装方法 /【否】先用指令单模式；
-- **同时**写桌面《如何安装 SolidWorks 自动化技能.txt》，只写五段：
-  ① 是什么 ② 原始仓库 Releases ③ 三步安装 ④ 怎么验证（sw_preflight + 建方块）⑤ MIT 署名与来源；
-- **无 GUI / 弹窗失败**：直接终端打印同样内容，不阻断；
-- 桌面路径用系统 API 取（防 OneDrive 重定向）；写失败回退当前目录并打印绝对路径；
-- **合规**：只给名称/用途/原始仓库链接/步骤，不复制正文、不打包、不镜像。
-- **安装后复检**：用户装好底座 → 重新加载客户端 → **重跑 `python tools\check_env.py`**；判定 **L2** 才按 §-1 开工卡自动建模；仍不通过（L1.5/L0）→ 保留桌面说明，按下面 L0 出指令单，不硬扛。
+- **有 GUI**：弹窗「检测到未安装 SolidWorks 自动化技能」→【是】查看安装方法 /【否】先用指令单模式；同时写桌面《如何安装 SolidWorks 自动化技能.txt》，只写五段：① 是什么 ② 原始仓库 Releases ③ 三步安装 ④ 怎么验证（sw_preflight + 建方块）⑤ MIT 署名与来源；
+- **无 GUI / 弹窗失败**：直接终端打印同样内容并照常写桌面说明（这不是跳过引导的理由）；
+- **禁止 `--no-gui`**：该参数只留给自动化测试且必须同时加 `--test-only`；正常用户流程加 `--no-gui` 会被脚本拒绝（退出码 2）；
+- **然后停止**：输出下面**阻断卡**，等用户决定「装底座」还是「用 L0 指令单」；在用户安装并重跑 `check_env.py` 判到 **L2** 之前，不建任何特征、不写任何 `[feat]`、不交付模型；
+- **安装后复检**：用户装好底座 → 重新加载客户端 → **重跑 `python tools\check_env.py`**；判定 **L2** 才按 §-1 开工卡自动建模；仍不通过（L1.5/L0）→ 保留桌面说明，按下面 L0 出指令单，不硬扛；
+- **合规**：只给名称/用途/原始仓库链接/步骤，不复制正文、不打包、不镜像；
 - **L0 指令单模式**（缺 SW / 缺 Python / 缺 pywin32，或弹窗选了「否」）：不调用任何 API，按 `references/90-L0指令单模式.md` 输出「开工卡 → 特征表 → 逐步操作 → 自检清单 → 常见坑」六段指令单；并向用户说明缺什么、装好后重跑 `check_env.py` 可回来自动建模。
+
+**阻断卡（环境不满足时替代开工卡；照抄格式）**
+
+| 项 | 内容 |
+|---|---|
+| 环境判级 | **L1.5**（缺 `solidworks-automation/scripts`）/ L0（缺 …） |
+| 已执行 | `check_env.py`；`install_guide.py` 弹窗结果：__；桌面说明：`<路径>` |
+| 阻断原因 | 工具链不完整，底座 API / `sketch_audit` / `geometry_audit` 不可用；按 §-3 禁止开工 |
+| 禁止事项 | 未判 L2 前：不调用任何 SW API / raw COM；不用自建校验替代审计；不交付模型 |
+| 请用户选择 | ① 按桌面说明安装 `solidworks-automation` → 重载客户端 → 重跑 `check_env.py` 到 L2 后开工；② 先用 L0 指令单模式 |
+| 当前状态 | **已停止，未建模、未交付** |
+
+> 只有用户明确选择「L0 指令单模式」或装好底座重跑判 L2 后，才继续下一步。
 
 ---
 
@@ -311,7 +341,11 @@ sketch_line(m, mm(-48), mm(-88), mm(232), mm(-88))   # ✗ 绝对坐标，且画
 
 **铁律**：每个特征必须能回答"我服务哪件事"。答不上来的就是多余。
 
-### 第 5 要则 · 交付前过闸门（草图审计）
+### 第 5 要则 · 交付前过闸门（草图审计 + 几何体检）
+
+> **审计未执行 = 交付未完成。** `sketch_audit.py` / `geometry_audit.py` 任何一份因缺底座、导入报错、未运行或退出码非 0，
+> 都**不得**用自建数值校验 / 口头说明替代；必须停止并按 §-3 走阻断卡，已建模型不得作为交付。
+> 交付文档若仍有未完成项，必须放在文档**最顶部**的【限制 / 未完成项】里，禁止只写脚注或末尾备注。
 
 ```bash
 python tools\sketch_audit.py "out/减速器" --json audit.json
