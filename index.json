@@ -1,10 +1,10 @@
 {
  "schema": "sw-modeling-training/3",
  "repository": "https://github.com/ez-hui/sw-modeling-training",
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "language_neutral": true,
  "entrypoint": "SKILL.md",
- "load_policy": "任何建模任务第一动作：读 SKILL.md §-1 开工门并输出「开工卡」（对称性判定 / 落笔点 / 主基准），再读 SKILL.md §0 八要则；每个草图在 with 块内调用 tools/sketch_guard.require_defined() 通过才退出。其余按 task 字段定位 1 个 reference 或 1 个 case；不要全量加载。 判 L0 时按 references/90-L0指令单模式.md 输出指令单。",
+ "load_policy": "任何建模任务第一动作：读 SKILL.md §-1 开工门并输出「开工卡」（对称性判定 / 落笔点 / 主基准），再读 SKILL.md §0 九要则；每个草图在 with 块内调用 tools/sketch_guard.require_defined() 通过才退出。其余按 task 字段定位 1 个 reference 或 1 个 case；不要全量加载。 判 L0 时按 references/90-L0指令单模式.md 输出指令单。",
  "notes": "全部为纯 Markdown/JSON/Python，不含任何模型专用提示词或工具绑定；DSH / Kimi / GPT / Codex / Claude 读到的是同一套结论。",
  "environment": {
   "solidworks": "2025 SP0.0 (Revision 33.0.0)",
@@ -154,6 +154,12 @@
    "file": "references/18-多零件配合与特征选型红线.md",
    "task": "多零件配合与特征选型红线：坏例实测数字、特征选型（默认 Blind、对称镜像、禁 MidPlane 切除/双向贯穿、阵列规则）、箱体防丑摘要、齿轮轴分开型（齿轮孔+键槽+轴键槽+键）、轴段表、多零件逐件过门禁",
    "tokens": "~3k"
+  },
+  {
+   "id": "19",
+   "file": "references/19-力学可靠性与装配干涉审计.md",
+   "task": "失效模式与判据、mechanics_audit 用法/实测、assembly_audit 阈值与回改规则、箱盖按齿轮包络非对称拱顶（参数+双弧相切坑）、键的类型与选型（A/B/C/半圆/楔/导向/花键）、增量修改禁止无谓重建",
+   "tokens": "~4k"
   }
  ],
  "cases": [
@@ -589,12 +595,12 @@
   },
   {
    "question": "斜凸台/倾斜基准面要加强，拉伸凸台与切除不能只会给定深度，各种终止类型什么场景用什么",
-   "answer": "建成三件练习：练习01 斜基准面+多形状斜凸台（30° 圆/方/腰形/六边形 + 45° 圆+斜孔，全部 UpToBody 收口）；练习02 凸台 8 类终止（Blind/UpToNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/MidPlane/双向）；练习03 切除 9 类（Blind/ThroughAll/ThroughNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/ThroughAllBoth/MidPlane）。新增 tools/sw_extrude.py 封装与 references/16 选型表，SKILL 升为八要则（第8要则），index/README/PROMPT_PACK/references 同步；三处 sync_all 差异 0",
+   "answer": "建成三件练习：练习01 斜基准面+多形状斜凸台（30° 圆/方/腰形/六边形 + 45° 圆+斜孔，全部 UpToBody 收口）；练习02 凸台 8 类终止（Blind/UpToNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/MidPlane/双向）；练习03 切除 9 类（Blind/ThroughAll/ThroughNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/ThroughAllBoth/MidPlane）。新增 tools/sw_extrude.py 封装与 references/16 选型表，SKILL 升为九要则（第8要则），index/README/PROMPT_PACK/references 同步；三处 sync_all 差异 0",
    "why": "实测坑：负偏距失效、mark1 目标、MidPlane D1 总深、ThroughAllBoth 须 sd=False T1=1 T2=1、UpToVertex/顶点目标本机 API 失败、单实体 cut UpToBody 只停第一面、OffsetReverse 方向；三件 30 草图全定义、过定义0、体积/网格点验证全过"
   },
   {
    "question": "斜凸台/倾斜基准面要加强，拉伸凸台与切除不能只会给定深度，各种终止类型什么场景用什么",
-   "answer": "建成三件练习：练习01 斜基准面+多形状斜凸台（30° 圆/方/腰形/六边形 + 45° 圆+斜孔，全部 UpToBody 收口）；练习02 凸台 8 类终止（Blind/UpToNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/MidPlane/双向）；练习03 切除 9 类（Blind/ThroughAll/ThroughNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/ThroughAllBoth/MidPlane）。新增 tools/sw_extrude.py 封装与 references/16 选型表，SKILL 升为八要则（第8要则），index/README/PROMPT_PACK/references 同步；三处 sync_all 差异 0",
+   "answer": "建成三件练习：练习01 斜基准面+多形状斜凸台（30° 圆/方/腰形/六边形 + 45° 圆+斜孔，全部 UpToBody 收口）；练习02 凸台 8 类终止（Blind/UpToNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/MidPlane/双向）；练习03 切除 9 类（Blind/ThroughAll/ThroughNext/UpToSurface/UpToSelection/OffsetFromSurface/UpToBody/ThroughAllBoth/MidPlane）。新增 tools/sw_extrude.py 封装与 references/16 选型表，SKILL 升为九要则（第8要则），index/README/PROMPT_PACK/references 同步；三处 sync_all 差异 0",
    "why": "实测坑：负偏距失效、mark1 目标、MidPlane D1 总深、ThroughAllBoth 须 sd=False T1=1 T2=1、UpToVertex/顶点目标本机 API 失败、单实体 cut UpToBody 只停第一面、OffsetReverse 方向；三件 30 草图全定义、过定义0、体积/网格点验证全过"
   },
   {
@@ -636,6 +642,11 @@
    "question": "别人用 skill 做的 rebuild_v2 减速器箱体/箱盖/轴/齿轮连接远差于本地（三角筋、轴承座怪、MidPlane 300mm 切穿箱盖、轴段缺、齿轮无孔、无审计）怎么解决",
    "answer": "复核实测坏包：01_箱座 16 草图 0 全定义 0 尺寸 15 拉伸=11 MidPlane+4 双向贯穿；02_箱盖 11 草图 0 全定义 2 实体 3 个 MidPlane 切除（含 300mm）；轴 8/7/9 草图仅 2 张键槽全定义；无 audit json。V1.0.0 正式：重写第8要则（默认 Blind、贴壁 UpToBody、对称一边+镜像、禁 MidPlane 切除/双向贯穿默认、阵列按机械设计）；新增 tools/feature_audit.py 并入 delivery_gate（坏件 FAIL、测试箱座1 PASS）；ref17 增 §0.5 G01~G06（弧形箱盖/矩形直筋/一体轴承座/无功能孔）；新增 references/18（齿轮轴分开型孔+键槽、轴段表逐段、逐件闭环）；§-0 加多零件输出克制；模板/index/CHANGELOG/VERSION 同步",
    "why": "旧第8要则与 sw_extrude 用 symmetric→MidPlane 诱导整件 MidPlane 滥用；旧审计只查草图/几何，查不出终止类型滥用、实体数、齿轮缺孔、轴段缺段；坏例也没跑门禁。修复要点：把能力清单变回默认给定深度、镜像替代 MidPlane、把特征选型与配合缺口纳入机器门禁"
+  },
+  {
+   "question": "二级减速器测试暴露：箱盖对称弧与大齿轮干涉、力学无校核、键型只有A型、且修局部时无谓重建",
+   "answer": "新增 ref19 + tools/assembly_audit.py + tools/mechanics_audit.py；交付门禁增 --asm/--mechanics；箱盖改非对称相切双弧（脊点 y=80,z=150/158，右弧R190/197、左弧R510/508）并重跑干涉；齿轮3/4 补相位重建；SKILL 第5要则/第9要则（增量修改优先、禁止无谓重建、先写临时文件失败保留原件）、ref17 G01/C01/G07/G08、模板/index/CHANGELOG 同步；VERSION 1.0.1",
+   "why": "旧三闸门只查单件，查不出装配干涉；力学审计缺失导致轮缘5mm也交付；键型说明缺失；无谓重建浪费 token 且重建失败删原件——全部需机器门禁+文档红线+流程约束"
   }
  ],
  "tools": {
@@ -767,7 +778,7 @@
   },
   "delivery_gate": {
    "file": "tools/delivery_gate.py",
-   "usage": "python tools\\delivery_gate.py <零件或目录> --json 交付门禁.json",
+   "usage": "python tools\\delivery_gate.py <零件目录> [--asm 总装.SLDASM] [--mechanics 设计参数_力学.json] --json 交付门禁.json",
    "input": "一个或多个 .SLDPRT 或目录（目录取一级 *.SLDPRT）；要求每个零件旁挂 <零件>.audit.json",
    "output": "交付门禁.json：sketch_audit / feature_audit / geometry_audit 各自结果、problems、status；退出码 0 全过 / 1 有失败 / 2 参数错误",
    "criteria": [
@@ -775,7 +786,8 @@
     "缺 <零件>.audit.json 直接判 FAIL（防止只查草图约束不查最终几何）",
     "feature_audit FAIL（MidPlane 切除/双向贯穿/非Blind>50%/多实体/草图未全定义）直接判交付失败",
     "不可降级条款：大任务（整机/百件）不得用坐标画法跳过全定义/三闸门；未过=未完成并置顶【未完成】",
-    "减速器箱体任务必须先出 references/17 的箱体特征确认表（D01~D16 / C01~C11 + G01~G06 外形红线）"
+    "减速器箱体任务必须先出 references/17 的箱体特征确认表（D01~D16 / C01~C11 + G01~G06 外形红线）",
+    "整机追加 --asm（assembly_audit）与 --mechanics（mechanics_audit），五道闸门全 PASS 且退出码 0 才可宣布完成"
    ]
   },
   "feature_audit": {
@@ -786,6 +798,26 @@
     "非 Blind 拉伸占比≤50%（拉伸特征≥4 个时）",
     "单实体（bodies==1）；草图 100% 全定义；0 尺寸草图=0",
     "输出 JSON：parts/status/results（每件 problems 可读）；退出码 0 全过 / 1 有失败 / 2 环境错误"
+   ]
+  },
+  "assembly_audit": {
+   "file": "tools/assembly_audit.py",
+   "usage": "python tools\\assembly_audit.py 总装.SLDASM --threshold 100 --json 干涉检查.json",
+   "criteria": [
+    "SolidWorks GetInterferenceDetection 按零件对汇总去重",
+    "任一零件对 >100 mm³ FAIL（退出码 1）",
+    "FAIL 必须回改模型重跑；delivery_gate --asm 已接入"
+   ]
+  },
+  "mechanics_audit": {
+   "file": "tools/mechanics_audit.py",
+   "usage": "python tools\\mechanics_audit.py 设计参数_力学.json --json 力学审计.json",
+   "criteria": [
+    "轮缘 s≥2.5m；键槽底 s−t2≥1.5m",
+    "齿根弯曲/齿面接触简化校核",
+    "键挤压/剪切（A/B/C l_eff）",
+    "轴键槽危险截面 τ；轴承 L10h≥目标小时",
+    "任一 FAIL = 回改参数后重跑；delivery_gate --mechanics 已接入"
    ]
   }
  },
@@ -1067,5 +1099,42 @@
   "shaft_segments": "先列轴段表（段号/直径/长度/功能/圆角倒角/配合件）再逐段建模；段数不得省、总长=ΣL、轴颈=轴承内径、齿轮段=齿轮孔径；草图全定义（坏例轴段草图 0 尺寸不合格）",
   "evidence": "坏例截图：齿轮无中心孔无键槽悬在轴旁、键只画在轴上；坏包无齿轮零件；三轴 8/7/9 草图仅 2 张键槽全定义",
   "ref": "references/18 §4~§5"
+ },
+ "assembly_interference_rule": {
+  "rule": "整机/装配交付前必跑 tools/assembly_audit.py：SolidWorks 干涉检查按零件对汇总，任一零件对 >100 mm³ = FAIL，必须回改模型后重跑；禁止以公差/侧隙/已知限制脚注交付；接触配合≈0；啮合齿轮按相位+侧隙控制到阈值内",
+  "evidence": "本轮旧对称箱盖 vs 齿轮4 6 处 ~15,600 mm³；齿轮1-2 相位 354 mm³×2、齿轮3-4 921 mm³×2；修正箱盖+相位后复查",
+  "enforced_by": "tools/assembly_audit.py；delivery_gate.py --asm",
+  "ref": "references/19 §3；references/17 G07"
+ },
+ "mechanics_reliability_rule": {
+  "rule": "传动件先算后建：mechanics_audit.py 校核轮缘厚≥2.5m、键槽底剩余轮缘≥1.5m、齿根弯曲、齿面接触、键挤压/剪切（A/B/C l_eff）、轴键槽危险截面扭转、轴承 L10h≥目标小时；任一 FAIL 回改参数/尺寸后再建模，禁止放水阈值",
+  "failure_modes": [
+   "齿根折断",
+   "齿面点蚀/胶合",
+   "轮缘断裂",
+   "键槽切穿轮缘",
+   "键剪断/挤压",
+   "轴键槽疲劳",
+   "轴承点蚀",
+   "干涉顶死"
+  ],
+  "evidence": "修前齿轮1 轮缘 5.0mm/键槽底 1.2mm FAIL；改轴1 φ35+键10×8 后 30/30 PASS（设计参数_力学.json）",
+  "enforced_by": "tools/mechanics_audit.py；delivery_gate.py --mechanics",
+  "ref": "references/19 §1~§2；references/17 G08"
+ },
+ "key_selection_rule": {
+  "rule": "键型不止 A 型平键：A 圆头（最常用固定联接，l_eff=L−b）｜B 方头（盲孔端装拆，l_eff=L）｜C 单圆头（轴端，l_eff=L−b/2）｜半圆键（轻载自调位）｜钩头楔键（单向+轴向固定）｜导向平键/滑键（轴向滑移）｜花键（大扭矩/滑移/定心）；按 GB/T 1096 尺寸与 GB/T 1095 槽深建模，轮毂槽深 t2；交付写 [键型] 行并纳入力学审计",
+  "modeling": "A=两端半圆 R=b/2 胶囊轮廓；B=矩形；C=一端半圆一端平头；花键=齿形圆周阵列；键槽宽=b、轴槽深 t1、毂槽通长切",
+  "ref": "references/19 §5"
+ },
+ "cover_asymmetric_arch_rule": {
+  "rule": "箱盖拱顶按齿轮包络做非对称相切双弧：大齿轮侧脊点偏置/鼓包更大；逐齿轮留 3~8mm 间隙；禁左右同半径对称弧/方块盒；双弧脊点必加 sgTANGENT 才全定义",
+  "example": "a=160/160：内腔脊点 y=80,z=150（右弧R189.6/左弧R509.6）；外轮廓脊点 z=158（右R197.1/左R507.8）；间隙 齿轮4≈7.8、齿轮2≈9.2mm；旧对称弧R338 对齿轮4 −7.5mm",
+  "ref": "references/19 §4；references/17 G01/C01"
+ },
+ "incremental_edit_rule": {
+  "rule": "增量修改优先、禁止无谓重建：用户只指出局部问题时只改受影响件/特征；其余已验收件不重建、不重跑建模脚本；审计只对改动件+装配干涉重跑；先备份/写临时文件、成功再替换（禁止先删原件）；全局参数联动或用户明确要求才整机重建，并先说明重跑/复用清单；禁止拿旧案例脚本复刻",
+  "evidence": "修箱盖干涉时批量重跑齿轮中断浪费 token；build_cover 开头 os.remove 致重建失败删掉原件",
+  "ref": "SKILL 第 9 要则；references/19 §6；references/20 K10"
  }
 }

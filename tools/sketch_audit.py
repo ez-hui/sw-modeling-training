@@ -259,7 +259,8 @@ def collect(targets):
     paths = []
     for target in targets:
         if os.path.isdir(target):
-            paths.extend(sorted(glob.glob(os.path.join(target, "**", "*.SLDPRT"), recursive=True)))
+            paths.extend(sorted(x for x in glob.glob(os.path.join(target, "**", "*.SLDPRT"), recursive=True)
+                                if not os.path.basename(x).startswith("~$")))
         elif os.path.isfile(target):
             paths.append(target)
         else:

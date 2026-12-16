@@ -198,7 +198,8 @@ def collect_parts(paths):
     for p in paths:
         p = os.path.abspath(p)
         if os.path.isdir(p):
-            files.extend(sorted(glob.glob(os.path.join(p, "*.SLDPRT"))))
+            files.extend(sorted(x for x in glob.glob(os.path.join(p, "*.SLDPRT"))
+                                if not os.path.basename(x).startswith("~$")))
         elif os.path.isfile(p) and p.upper().endswith(".SLDPRT"):
             files.append(p)
         else:

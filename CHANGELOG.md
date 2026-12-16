@@ -284,3 +284,11 @@
   4) **新增 `references/18-多零件配合与特征选型红线.md`**：坏例实测表；特征选型红线表；箱体外形摘要；**齿轮轴分开型**（齿轮必须有轴孔+键槽+轮毂，轴有对应键槽+轴向定位，键独立零件；交付 `[配合对]` 表）；**轴段表**逐段建模不得省段；多零件逐件过三闸门才下一件。
   5) **§-0 输出克制** 增第 6 条：多零件输出更省、单件未过 `delivery_gate.py` 不得开始下一件。
   6) `references/20` 新增 **K8**；`index.json` 增 `feature_selection_rule` / `gear_shaft_pair_rule` / `tools.feature_audit`、更新 `extrude_types_rule` / `housing_feature_rule` / `tools.delivery_gate` / ref18 / decision；README 目录/三闸门/选型红线；VERSION → **1.0.0**（正式）。
+
+
+### 追加 34（2026-12-17 · V1.0.1：装配干涉闸门 + 力学可靠性闸门 + 非对称箱盖 + 键型选型 + 禁止无谓重建）
+- **背景**：二级减速器整机测试（a=160/160，齿轮与轴分开，输出 `D:/桌面/文档/学习/训练skill文件提升`）暴露：① 旧对称箱盖与齿轮4 干涉 6 处 ~15,600 mm³，三闸门未跑装配干涉；② 无力学/失效校核（齿轮1 轮缘 5.0mm、键槽底 1.2mm）；③ 键只有 A 型长方体、无选型说明；④ 修局部时批量重建齿轮/箱盖、`build_cover.py` 先删原件导致失败后原件丢失。
+- **新增**：`tools/assembly_audit.py`（干涉按零件对汇总，>100 mm³ FAIL）；`tools/mechanics_audit.py`（轮缘/键槽底/齿根/接触/键/轴键槽/轴承 L10h，30/30 PASS）；`references/19-力学可靠性与装配干涉审计.md`；`delivery_gate.py` 增 `--asm` / `--mechanics`；SKILL 第 9 要则“增量修改优先（禁止无谓重建）”，第 5 要则扩为五道闸门；README/PROMPT_PACK 同步；ref17 G01/C01 改非对称相切双弧、新增 G07/G08；ref20 新增 K9/K10；模板 JSON 同步。
+- **模型修正**：箱盖仅改一件——按齿轮包络非对称相切双弧（内腔脊点 y=80,z=150，右弧 R≈189.6/左 R≈509.6；外轮廓脊点 z=158，右 R≈197.1/左 R≈507.8；视孔凸台 z=148→165），19 特征全定义，装配干涉复核；齿轮3/4 补相位重建；其余零件不动。
+- **坑记录**：双弧只端点重合时 `fully_define_sketch` 留 1 DOF（status=2）；须保存 `Create3PointArc` 返回对象并 `Select4` 两弧 + `SketchAddConstraints("sgTANGENT")` 后置全定义。VERSION → 1.0.1。
+- **复核**：`assembly_audit.py` 对重建后的总装 **PASS（零件对 0、超阈值 0）**——箱盖-齿轮4 干涉 0，齿轮啮合按 `gear_gap` 多边形模型标定相位（d1=-0.5021°、d3=3.7045°；大齿轮 1.5458°/4.6035°）后齿面重叠归零；`mechanics_audit.py` 30/30 PASS。

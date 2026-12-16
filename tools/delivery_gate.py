@@ -44,7 +44,8 @@ def collect_parts(paths):
     for p in paths:
         p = os.path.abspath(p)
         if os.path.isdir(p):
-            files.extend(sorted(glob.glob(os.path.join(p, "*.SLDPRT"))))
+            files.extend(sorted(x for x in glob.glob(os.path.join(p, "*.SLDPRT"))
+                                if not os.path.basename(x).startswith("~$")))
         elif os.path.isfile(p) and p.upper().endswith(".SLDPRT"):
             files.append(p)
         else:
@@ -68,6 +69,12 @@ def main(argv=None):
     ap.add_argument("--json", dest="json_out", default="交付门禁.json", help="汇总 JSON 输出（默认 交付门禁.json）")
     ap.add_argument("--allow-no-spec", action="store_true",
                     help="测试用：允许缺 <零件>.audit.json（仍算失败风险，不建议正式使用）")
+    ap.add_argument("--asm", nargs="*", default=None,
+                    help="整机交付：.SLDASM 文件或目录，追加装配干涉闸门（assembly_audit，阈值 100 mm³）")
+    ap.add_argument("--mechanics", default=None,
+                    help="传动整机交付：设计参数_力学.json，追加力学可靠性闸门（mechanics_audit）")
+    ap.add_argument("--interference-threshold", type=float, default=100.0,
+                    help="装配干涉阈值 mm³（默认 100）")
     args = ap.parse_args(argv)
 
     parts = collect_parts(args.paths)
@@ -78,6 +85,8 @@ def main(argv=None):
         "sketch_audit": None,
         "feature_audit": None,
         "geometry_audit": [],
+        "assembly_audit": None,
+        "mechanics_audit": None,
         "problems": [],
         "status": "fail",
     }
@@ -167,14 +176,66 @@ def main(argv=None):
             result["problems"].append("geometry_audit 失败: %s" % os.path.basename(f))
         result["geometry_audit"].append(rec)
 
+    # 3) assembly_audit（整机：装配干涉闸门；任一零件对 > 阈值 = FAIL，必须回改模型）
+    if args.asm:
+        asm_json = os.path.join(tempfile.gettempdir(), "delivery_gate_asm.json")
+        if os.path.exists(asm_json):
+            os.remove(asm_json)
+        code, out, err = _run([PY, os.path.join(HERE, "assembly_audit.py")] + list(args.asm)
+                              + ["--threshold", str(args.interference_threshold), "--json", asm_json], timeout=1200)
+        aa = {"exit_code": code, "stdout_tail": out.strip().splitlines()[-10:]}
+        if os.path.isfile(asm_json):
+            try:
+                d = json.load(open(asm_json, encoding="utf-8"))
+                aa["status"] = d.get("status")
+                aa["results"] = d.get("results") or []
+                aa["fail_pairs"] = [p for r in (d.get("results") or []) for p in (r.get("fail_pairs") or [])]
+            except Exception as exc:
+                aa["parse_error"] = str(exc)
+        else:
+            aa["error"] = (err or out).strip()[:500]
+        result["assembly_audit"] = aa
+        if code != 0:
+            result["problems"].append("assembly_audit 退出码 %d（装配干涉超阈值：必须回改模型，不得脚注交付）" % code)
+        for fp in (aa.get("fail_pairs") or []):
+            result["problems"].append("干涉 %s = %s mm³ > 阈值（回改模型）" % (" ↔ ".join(fp.get("pair") or []), fp.get("volume_mm3")))
+
+    # 4) mechanics_audit（传动整机：力学可靠性闸门；任一 FAIL = 参数/结构回改后重跑）
+    if args.mechanics:
+        mech_json = os.path.join(tempfile.gettempdir(), "delivery_gate_mech.json")
+        if os.path.exists(mech_json):
+            os.remove(mech_json)
+        code, out, err = _run([PY, os.path.join(HERE, "mechanics_audit.py"), args.mechanics, "--json", mech_json], timeout=600)
+        ma = {"exit_code": code, "stdout_tail": out.strip().splitlines()[-8:]}
+        if os.path.isfile(mech_json):
+            try:
+                d = json.load(open(mech_json, encoding="utf-8"))
+                ma["status"] = d.get("status")
+                ma["summary"] = d.get("summary")
+                ma["failed_items"] = [it for it in (d.get("items") or []) if it.get("status") != "PASS"]
+            except Exception as exc:
+                ma["parse_error"] = str(exc)
+        else:
+            ma["error"] = (err or out).strip()[:500]
+        result["mechanics_audit"] = ma
+        if code != 0:
+            result["problems"].append("mechanics_audit 退出码 %d（力学可靠性未过：回改尺寸/参数）" % code)
+        for it in (ma.get("failed_items") or []):
+            result["problems"].append("力学 %s = %s %s（限 %s）" % (it.get("item"), it.get("value"), it.get("unit"), it.get("limit")))
+
     result["status"] = "pass" if not result["problems"] else "fail"
     with open(args.json_out, "w", encoding="utf-8") as fh:
         json.dump(result, fh, ensure_ascii=False, indent=1)
 
-    print("[delivery_gate] 零件 %d 件；sketch_audit=%s；feature_audit=%s；geometry_audit=%d/%d pass" % (
+    extra = ""
+    if result.get("assembly_audit") is not None:
+        extra += "；assembly_audit=%s" % ("PASS" if result["assembly_audit"].get("exit_code") == 0 else "FAIL")
+    if result.get("mechanics_audit") is not None:
+        extra += "；mechanics_audit=%s" % ("PASS" if result["mechanics_audit"].get("exit_code") == 0 else "FAIL")
+    print("[delivery_gate] 零件 %d 件；sketch_audit=%s；feature_audit=%s；geometry_audit=%d/%d pass%s" % (
         len(parts), "PASS" if result["sketch_audit"]["exit_code"] == 0 else "FAIL",
         "PASS" if (result["feature_audit"] or {}).get("exit_code") == 0 else "FAIL",
-        sum(1 for r in result["geometry_audit"] if r.get("status") == "pass"), len(parts)))
+        sum(1 for r in result["geometry_audit"] if r.get("status") == "pass"), len(parts), extra))
     for p in result["problems"]:
         print("  - %s" % p)
     print("[delivery_gate] 判定：%s（%s）" % (result["status"].upper(), args.json_out))

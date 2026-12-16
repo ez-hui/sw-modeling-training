@@ -97,7 +97,7 @@
    "features": [
     {
      "id": "C01",
-     "name": "主体（弧形拱顶 + 侧壁 + 剖分凸缘）",
+     "name": "主体（非对称弧形拱顶按齿轮包络 + 侧壁 + 剖分凸缘；右大齿轮侧更高）",
      "level": "required"
     },
     {
@@ -198,12 +198,12 @@
    "solid_points（加强筋/凸台/壁板/底板/楔形收口）",
    "expect（单实体/面数/体积/bbox）"
   ],
-  "tools": "python tools\\delivery_gate.py <零件或目录>（串联 草图+特征选型+几何体检 三闸门；退出码 0 才可宣布完成）"
+  "tools": "python tools\\delivery_gate.py <零件目录> --asm 总装.SLDASM --mechanics 设计参数_力学.json（串联 草图+特征选型+几何体检+装配干涉+力学）"
  },
  "shape_redlines": [
   {
    "id": "G01",
-   "rule": "箱盖弧形拱顶（侧视大圆弧+两侧直边落到剖分面；禁方块盒）",
+   "rule": "箱盖弧形拱顶按齿轮包络非对称（大齿轮侧脊点偏置/鼓包更大，逐齿轮间隙3~8mm；双弧脊点相切）；禁左右对称弧/方块盒",
    "ref": "references/17 §0.5"
   },
   {
@@ -225,6 +225,16 @@
    "id": "G05",
    "rule": "特征选型：默认 Blind（单侧）；对称一边+镜像；MidPlane 禁用于切除；禁双向贯穿默认；阵列仅按机械设计等距组",
    "ref": "SKILL 第8要则 / references/18"
+  },
+  {
+   "id": "G07",
+   "rule": "装配干涉必审 assembly_audit ≤100mm³；超限必须回改模型，禁止脚注交付",
+   "ref": "references/17 §0.5 G07；references/19 §3"
+  },
+  {
+   "id": "G08",
+   "rule": "力学可靠性必审 mechanics_audit（轮缘≥2.5m、键槽底≥1.5m、齿根/接触、键、轴、轴承 L10h）；FAIL 回改参数",
+   "ref": "references/17 §0.5 G08；references/19 §1~2"
   }
  ]
 }
