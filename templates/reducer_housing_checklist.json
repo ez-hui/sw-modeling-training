@@ -5,49 +5,226 @@
   "base": {
    "name": "箱座（下箱体）",
    "features": [
-    {"id": "D01", "name": "主体（外壁+内腔+底板）", "level": "required"},
-    {"id": "D02", "name": "底凸缘+地脚螺栓孔", "level": "required"},
-    {"id": "D03", "name": "剖分凸缘（环形，不填实内腔）", "level": "required"},
-    {"id": "D04", "name": "轴承座凸台（端面共面；两两座之间留螺栓位）", "level": "required"},
-    {"id": "D05", "name": "轴承座孔（与凸台同轴、到内腔面）", "level": "required"},
-    {"id": "D06", "name": "轴承旁螺栓孔（两两轴承座之间）", "level": "required"},
-    {"id": "D07", "name": "端盖螺钉孔（每座2×/4×）", "level": "required"},
-    {"id": "D08", "name": "剖分面连接螺栓孔（盖座螺栓）", "level": "required"},
-    {"id": "D09", "name": "定位销孔（2×对角）", "level": "conditional", "condition": "有箱盖配作时必做；无配作可豁免并写明"},
-    {"id": "D10", "name": "加强筋（止于凸台底缘，不穿座孔）", "level": "required"},
-    {"id": "D11", "name": "回油沟（剖分面内侧，2×）", "level": "conditional", "condition": "有回油要求时必做"},
-    {"id": "D12", "name": "油标尺斜凸台+斜孔（短端壁中部，倾斜基准面+UpToBody+ThroughNext）", "level": "conditional", "condition": "有油标尺时必做"},
-    {"id": "D13", "name": "放油孔+放油螺塞座（最低点，ThroughNext）", "level": "required"},
-    {"id": "D14", "name": "起盖螺钉孔", "level": "conditional", "condition": "按图纸（常在箱盖）"},
-    {"id": "D15", "name": "圆角/倒角（无图纸用实体3D特征）", "level": "required"},
-    {"id": "D16", "name": "吊耳/吊钩、油杯座、测温/测油位座等", "level": "conditional", "condition": "按图纸/说明书，无依据不加"}
+    {
+     "id": "D01",
+     "name": "主体（外壁+内腔+底板）",
+     "level": "required"
+    },
+    {
+     "id": "D02",
+     "name": "底凸缘+地脚螺栓孔",
+     "level": "required"
+    },
+    {
+     "id": "D03",
+     "name": "剖分凸缘（环形，不填实内腔）",
+     "level": "required"
+    },
+    {
+     "id": "D04",
+     "name": "轴承座凸台（与箱壁一体、内端不凸入内腔）",
+     "level": "required"
+    },
+    {
+     "id": "D05",
+     "name": "轴承座孔（与凸台同轴、到内腔面）",
+     "level": "required"
+    },
+    {
+     "id": "D06",
+     "name": "轴承旁螺栓孔（两两轴承座之间）",
+     "level": "required"
+    },
+    {
+     "id": "D07",
+     "name": "端盖螺钉孔（每座2×/4×）",
+     "level": "required"
+    },
+    {
+     "id": "D08",
+     "name": "剖分面连接螺栓孔（盖座螺栓）",
+     "level": "required"
+    },
+    {
+     "id": "D09",
+     "name": "定位销孔（2×对角）",
+     "level": "conditional",
+     "condition": "有箱盖配作时必做；无配作可豁免并写明"
+    },
+    {
+     "id": "D10",
+     "name": "加强筋（矩形直筋，禁三角形/楔形；止于凸台底缘）",
+     "level": "required"
+    },
+    {
+     "id": "D11",
+     "name": "回油沟（剖分面内侧，2×）",
+     "level": "conditional",
+     "condition": "有回油要求时必做"
+    },
+    {
+     "id": "D12",
+     "name": "油标尺斜凸台+斜孔（短端壁中部，倾斜基准面+UpToBody+ThroughNext）",
+     "level": "conditional",
+     "condition": "有油标尺时必做"
+    },
+    {
+     "id": "D13",
+     "name": "放油孔+放油螺塞座（最低点，ThroughNext）",
+     "level": "required"
+    },
+    {
+     "id": "D14",
+     "name": "起盖螺钉孔",
+     "level": "conditional",
+     "condition": "按图纸（常在箱盖）"
+    },
+    {
+     "id": "D15",
+     "name": "圆角/倒角（无图纸用实体3D特征）",
+     "level": "required"
+    },
+    {
+     "id": "D16",
+     "name": "吊耳/吊钩、油杯座、测温/测油位座等",
+     "level": "conditional",
+     "condition": "按图纸/说明书，无依据不加"
+    }
    ]
   },
   "cover": {
    "name": "箱盖（上箱体）",
    "features": [
-    {"id": "C01", "name": "主体（拱顶/梯形顶+侧壁）", "level": "required"},
-    {"id": "C02", "name": "剖分凸缘（与箱座配作）", "level": "required"},
-    {"id": "C03", "name": "上半轴承座凸台+上半座孔", "level": "required"},
-    {"id": "C04", "name": "轴承旁螺栓孔（与箱座配作）", "level": "required"},
-    {"id": "C05", "name": "端盖螺钉孔（与箱座配作）", "level": "required"},
-    {"id": "C06", "name": "剖分面连接螺栓孔+定位销孔（与箱座配作）", "level": "required"},
-    {"id": "C07", "name": "窥视孔凸台/开口+视孔盖螺钉孔", "level": "conditional", "condition": "有窥视孔时必做"},
-    {"id": "C08", "name": "通气器孔/油杯座", "level": "conditional", "condition": "按图纸"},
-    {"id": "C09", "name": "起盖螺钉孔", "level": "conditional", "condition": "按图纸"},
-    {"id": "C10", "name": "吊耳/吊钩", "level": "conditional", "condition": "按图纸/重量"},
-    {"id": "C11", "name": "圆角/倒角（无图纸用实体3D特征）", "level": "required"}
+    {
+     "id": "C01",
+     "name": "主体（弧形拱顶 + 侧壁 + 剖分凸缘）",
+     "level": "required"
+    },
+    {
+     "id": "C02",
+     "name": "剖分凸缘（与箱座配作）",
+     "level": "required"
+    },
+    {
+     "id": "C03",
+     "name": "上半轴承座凸台+上半座孔",
+     "level": "required"
+    },
+    {
+     "id": "C04",
+     "name": "轴承旁螺栓孔（与箱座配作）",
+     "level": "required"
+    },
+    {
+     "id": "C05",
+     "name": "端盖螺钉孔（与箱座配作）",
+     "level": "required"
+    },
+    {
+     "id": "C06",
+     "name": "剖分面连接螺栓孔+定位销孔（与箱座配作）",
+     "level": "required"
+    },
+    {
+     "id": "C07",
+     "name": "窥视孔凸台/开口+视孔盖螺钉孔",
+     "level": "conditional",
+     "condition": "有窥视孔时必做"
+    },
+    {
+     "id": "C08",
+     "name": "通气器孔/油杯座",
+     "level": "conditional",
+     "condition": "按图纸"
+    },
+    {
+     "id": "C09",
+     "name": "起盖螺钉孔",
+     "level": "conditional",
+     "condition": "按图纸"
+    },
+    {
+     "id": "C10",
+     "name": "吊耳/吊钩",
+     "level": "conditional",
+     "condition": "按图纸/重量"
+    },
+    {
+     "id": "C11",
+     "name": "圆角/倒角（无图纸用实体3D特征）",
+     "level": "required"
+    }
    ]
   }
  },
  "build_order": {
-  "base": ["D01", "D02", "D03", "D04", "D10", "D05", "D07", "D06", "D08", "D09", "D11", "D12", "D13", "D14", "D15"],
-  "cover": ["C01", "C02", "C03", "C05", "C04", "C06", "C07", "C08", "C09", "C10", "C11"],
+  "base": [
+   "D01",
+   "D02",
+   "D03",
+   "D04",
+   "D10",
+   "D05",
+   "D07",
+   "D06",
+   "D08",
+   "D09",
+   "D11",
+   "D12",
+   "D13",
+   "D14",
+   "D15"
+  ],
+  "cover": [
+   "C01",
+   "C02",
+   "C03",
+   "C05",
+   "C04",
+   "C06",
+   "C07",
+   "C08",
+   "C09",
+   "C10",
+   "C11"
+  ],
   "note": "D10 可在 D05 前（先筋后孔更稳）或后（须保证筋顶 Z=-(R-5) 且 geometry_audit 座孔 air_cylinders 全空）"
  },
  "verification": {
-  "rule": "每张草图 status=3 且过 require_defined；sketch_audit + geometry_audit 退出码均 0；未通过 = 未完成，最终回复必须置顶【未完成】",
-  "audit_spec_must_include": ["air_cylinders（座孔/螺栓孔/端盖孔/地脚孔/油标尺斜孔/放油孔）", "air_boxes（内腔）", "solid_points（加强筋/凸台/壁板/底板/楔形收口）", "expect（单实体/面数/体积/bbox）"],
-  "tools": "python tools\\delivery_gate.py <零件或目录>（串联双审计；退出码 0 才可宣布完成）"
- }
+  "rule": "每张草图 status=3 且过 require_defined；sketch_audit + feature_audit + geometry_audit 退出码均 0；未通过 = 未完成，最终回复必须置顶【未完成】",
+  "audit_spec_must_include": [
+   "air_cylinders（座孔/螺栓孔/端盖孔/地脚孔/油标尺斜孔/放油孔）",
+   "air_boxes（内腔）",
+   "solid_points（加强筋/凸台/壁板/底板/楔形收口）",
+   "expect（单实体/面数/体积/bbox）"
+  ],
+  "tools": "python tools\\delivery_gate.py <零件或目录>（串联 草图+特征选型+几何体检 三闸门；退出码 0 才可宣布完成）"
+ },
+ "shape_redlines": [
+  {
+   "id": "G01",
+   "rule": "箱盖弧形拱顶（侧视大圆弧+两侧直边落到剖分面；禁方块盒）",
+   "ref": "references/17 §0.5"
+  },
+  {
+   "id": "G02",
+   "rule": "加强筋必须矩形直筋；禁三角形/楔形肋",
+   "ref": "references/17 D10"
+  },
+  {
+   "id": "G03",
+   "rule": "轴承座与箱壁/底板连成一体；禁独立马鞍块；内端不凸入内腔挡齿轮",
+   "ref": "references/17 D04"
+  },
+  {
+   "id": "G04",
+   "rule": "无功能孔禁止：箱盖只允许 C04~C09 对应孔；多出的孔/大通槽删掉（如 300mm 两侧对称切口）",
+   "ref": "references/17 §0.5"
+  },
+  {
+   "id": "G05",
+   "rule": "特征选型：默认 Blind（单侧）；对称一边+镜像；MidPlane 禁用于切除；禁双向贯穿默认；阵列仅按机械设计等距组",
+   "ref": "SKILL 第8要则 / references/18"
+  }
+ ]
 }

@@ -78,6 +78,7 @@
 3. **禁止进入任何对外文本**：思维过程自述（"让我想想 / 我需要先… / 接下来建…"）、条款原文引用、废弃方案、坐标/参数试错、重复推导。确认表出现后只引用编号写状态（如 `D05 已建`），不再复述整行。
 4. 试错与估算在脚本或内部完成，对外只报最终值。
 5. **不削减审计留痕**：该报的 `[feat N]` 一行不能少，但每行不能多写。
+6. **多零件 / 整机**：输出更省——每件开工卡 1 次 + 每特征一行 + 结束汇总；不在思考/回复里跨零件复述参数或清单；**一件未过 `tools/delivery_gate.py` 不得开始下一件**。
 
 ## 3. 八要则
 
@@ -85,7 +86,8 @@
 2. **尺寸必须定义**：草图必须 `GetConstrainedStatus == 3`（全黑）；不许欠定义、不许过定义、不许用 Fix/从动尺寸冒充。
 3. **从原点起笔**：草图的基准元素（中心线/顶点/圆心）与原点重合，尺寸全部以该基准引出；不许整体挪到别处再标尺寸。
 4. **无图纸时按数据 + 设计原则**：参数表 → 尺寸链 → 四项基本要求（强度/刚度/工艺/装配）。
-5. **交付前三道防漏检**：`sketch_audit.py`（全定义率 100%、首图含原点、零 Fix、基准唯一、无串联、无过定义/多余尺寸）
+5. **交付前三闸门防漏检**：`sketch_audit.py`（全定义率 100%、首图含原点、零 Fix、基准唯一、无串联、无过定义/多余尺寸）
+   **+** `feature_audit.py`（MidPlane 切除=0、双向贯穿=0、非 Blind 占比≤50%、单实体、草图全定义）
    **+** `geometry_audit.py`（自动读旁挂 `<零件>.audit.json`：网格点内外采样查 `air_cylinders/air_boxes/solid_points` + 实体数=1/体积/bbox/面数，退出码 0）
    **+** 构建脚本内两道：每特征预期体积断言、保存前 `functional_self_check`（不通过不保存）。
    后加材料（加强筋/凸台）不得填回已切孔腔；斜凸台拉伸用「成形到一个实体 UpToBody」，不要给定深度盲拉。
@@ -96,9 +98,14 @@
    阵列尺寸显示开关全 False 再 `fully_define_sketch` 补关系；特征镜像官方 mark：特征 1、基准面 2（底座 `sw_part.mirror_feature` mark=4/1 实测失败）。
    配套 `tools/sw_symmetry.py` 与 `references/13-对称特征镜像与阵列.md`。
 
-8. **拉伸/切除按场景选终止类型**：不要只用给定深度。凸台到斜壁/曲面/多实体用 `up_to_body`（成形到实体）；到面/基准面用 `up_to_surface`/`up_to_selection`；自动到下一面用 `up_to_next`；离面偏移用 `offset_from_surface`（D1 偏移量）；两侧对称为 `midplane`（D1 总深度）；双向不同深 `sd=False` 配 `end2/depth2`。切除：完全贯穿 `through_all`；穿过本层保后面的板 `through_next`；留底面厚度用 `offset_from_surface`+`OffsetReverse1=True`；两侧全贯穿 `through_all_both` 必须 `sd=False, T1=1, T2=1`。
-   选择标记：草图 mark0、终止参考（面/基准面/实体）mark1；方向 `Dir=True` 为反转（凸台默认法向、切除默认反法向）。UpToVertex 顶点本机 2025 API 不可靠 → 用参考基准面/Offset。配套 `tools/sw_extrude.py` 与 `references/16-拉伸类型与斜凸台练习.md`。
-   **油路孔/油塞孔/斜孔**：穿壁入腔首选 `through_next`（自动穿凸台+壁、止于内壁，不拍盲深）；真正盲孔才 `blind`+深度依据；斜凸台用端面外偏 H + `up_to_body`。每个凸台/切除前写一行 `[终止类型决策]`（场景/选用/目标/若Blind为何/校验）；油路孔必须进 `.audit.json` 的 `air_cylinders` 过 `geometry_audit`。
+8. **拉伸/切除默认给定深度（Blind），少用其他类型（2026-12-16 重写）**：
+   ① 普通凸台/切除一律 `blind`（单侧、D1=深度）；② 贴合壁/曲面/止口才用 `up_to_body`/`up_to_surface`（斜凸台=端面外偏 H 后 UpToBody）；
+   ③ 对称件：做一边 `blind` 再用草图镜像/特征镜像（`sw_symmetry`），**不用 MidPlane 拉/切两侧**；
+   ④ `midplane` 仅允许按设计就以基准面为中心的单个凸台/立筋（D1=总深度），**禁止 MidPlane 切除**；
+   ⑤ `through_all` 只用于贯穿整件的通孔/通槽（单侧）；`through_next` 只用于油标尺孔/油塞孔/放油孔/回油孔等穿壁入腔；**禁止把 `through_all_both`（sd=False,T1=1,T2=1）当默认**；
+   ⑥ 线性/圆周阵列只按机械设计真实等距组（螺栓组/PCD），核对数量/间距/起始位置；⑦ 双向不同深 `sd=False+end2/depth2` 两侧都要有图纸依据。
+   每特征前写一行 `[终止类型决策] 特征=…｜选用=Blind/UpToBody/…｜目标=…｜为什么不用Blind=…（仅非Blind填）｜校验=…`。保留能力：`up_to_next`、`offset_from_surface`（留底）、`up_to_selection`（选面/基准面；顶点本机不可靠）。
+   标记：草图 mark0、目标 mark1；方向 `Dir=True` 反转。配套 `tools/sw_extrude.py`、`references/16-拉伸类型与斜凸台练习.md`、`references/18-多零件配合与特征选型红线.md`。
 
 ## 4. 草图 / 尺寸 / 特征规则
 
@@ -132,7 +139,7 @@ python tools\check_env.py                     # 判级 L2/L1.5/L0；退出码 0 
 python tools\install_guide.py                 # 无底座：必须弹窗 + 桌面安装说明（禁止 --no-gui）
 python tools\sketch_audit.py <目录|SLDPRT> --json out.json   # 交付前审计之一
 python tools\geometry_audit.py <SLDPRT> --json geo.json      # 交付前审计之二（缺一则不得交付）
-python tools\delivery_gate.py <目录|SLDPRT> --json 交付门禁.json  # 串联双审计；退出码 0 才可宣布完成
+python tools\delivery_gate.py <目录|SLDPRT> --json 交付门禁.json  # 串联 草图+特征选型+几何体检 三闸门；退出码 0 才可宣布完成
 ```
 
 ```python

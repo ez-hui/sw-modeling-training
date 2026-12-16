@@ -9,6 +9,14 @@
         up_to_selection(10新) / up_to_next(11)
     以及双向拉伸（sd=False + T1/T2 + D1/D2）、两侧完全贯穿（sd=False, T1=1, T2=1）。
 
+⚠ 选型红线（2026-12-16 外部坏例后重定，见 SKILL 第 8 要则 / references/18）：
+    1) 默认用给定深度 blind(0)（单侧）；贴合壁/曲面/斜凸台才用 up_to_body(7) / up_to_surface(4)；
+    2) 对称件：只做一边（blind），再用特征镜像；**midplane(6) 禁止用于切除**；
+       midplane 仅允许「按设计就以基准面为中心的单个凸台/立筋」；
+    3) through_all(1) 仅用于明确贯穿整件的通孔/通槽；through_next(2) 仅用于油标尺孔/油塞孔/放油孔等穿壁入腔；
+       不要把 sd=False + T1=1 + T2=1（through_all_both）当默认（会两侧乱切，坏例 4+2 处）；
+    4) 线性/圆周阵列只用于机械设计明确的等距组（螺栓组/PCD），并核对数量/间距/起始位置。
+
 实测要点（本机 SOLIDWORKS 2025 SP0 + pywin32 late binding）：
     · 草图选择：SelectByID2(sketch, "SKETCH", ..., mark=0)；
     · 终止参考（面/基准面/实体）：在草图之后追加选择，**mark=1**（SelectByRay 的 Mark 参数或 SelectByID2）；
@@ -93,16 +101,17 @@ _RECOMMEND = {
     ("boss", "to_face"): ("up_to_surface", "到指定面（射线选面，mark=1）", "target_face_ray(...)；体积"),
     ("boss", "to_plane"): ("up_to_selection", "到基准面/所选参考（mark=1）", "target_plane(...)；体积"),
     ("boss", "offset_from"): ("offset_from_surface", "离指定面 D1（向草图 OffsetReverse1=False / 远离 True）", "目标面/基准面；体积核对偏移方向"),
-    ("boss", "symmetric"): ("midplane", "两侧对称；D1=总深度（两侧各半）", "D1 传总深度；bbox/两侧实体点"),
+    ("boss", "symmetric"): ("blind", "对称件：先做一侧（Blind，D1=图纸深度），再用镜像特征做对侧；不要用 MidPlane 两侧拉", "单侧体积/bbox 正确；镜像后关于基准面对称"),
+    ("boss", "center_boss"): ("midplane", "仅当单个凸台/立筋按设计就以基准面为中心对称（如中央立筋）；D1=总深度", "D1 传总深度；bbox/两侧实体点"),
     ("boss", "two_sides"): ("blind", "双向不同深：sd=False + end2/depth2", "方向2 与方向1 相反；两侧实体点/bbox"),
     ("boss", "fixed_depth"): ("blind", "无参考几何/加强筋等定长：可用，但需给设计依据", "预期体积断言"),
     ("cut", "oil_port"): ("through_next", "油标尺孔/油塞孔/放油孔：轮廓整圈在壁内、后方是空腔 → 自动切穿当前壁层、止于内壁面，不用猜盲深", "air_cylinders 沿孔轴全空 + 背面壁 solid_point + 体积≈孔截面×壁层厚度"),
     ("cut", "through_cavity_wall"): ("through_next", "穿壁入腔（单层壁/凸台+壁）首选；不要给固定盲深拍数", "air_cylinders 全空 + 相邻壁/远壁 solid_point"),
-    ("cut", "through_all"): ("through_all", "贯穿所有实体层", "air 贯通 + 体积=各层厚度之和"),
-    ("cut", "both_from_mid"): ("through_all_both", "从内部面向两侧全贯穿；必须 sd=False, T1=1, T2=1", "air_cylinders 两侧都空 + 体积"),
+    ("cut", "through_all"): ("through_all", "仅通孔/通槽：单侧贯穿整件（不用 T1=T2=1）", "air 贯通 + 体积=各层厚度之和"),
+    ("cut", "both_from_mid"): ("through_all_both", "⚠ 默认禁止：仅图纸明确要求从中间向两侧同轴贯穿时用（sd=False, T1=1, T2=1）；优先单侧 ThroughAll + 镜像", "air_cylinders 两侧都空 + 体积"),
     ("cut", "leave_floor"): ("offset_from_surface", "留底面厚度 t：从目标面远离草图偏 t（OffsetReverse1=True）", "z=... solid/air 点：留底厚度处实、孔内空"),
     ("cut", "stop_at_face"): ("up_to_surface", "止于指定面/基准面（或 up_to_selection 选基准面）", "target_face_ray / target_plane；体积/底面点"),
-    ("cut", "symmetric"): ("midplane", "关于中间面对称；D1=总深度", "两侧 air point + 剩余皮 solid_point"),
+    ("cut", "symmetric"): ("blind", "对称件切除：只切一侧（Blind，D1=图纸深度），再镜像切除；禁止 MidPlane 切两侧（会把箱盖切穿）", "单侧 air_cylinders/air_boxes + 镜像后两侧对称"),
     ("cut", "blind_in_solid"): ("blind", "真正的盲孔（螺纹底孔/定位销盲孔/油道盲段）：必须给深度公式/标准底孔深", "孔底 solid_point + 孔内 air_cylinder；禁止对穿壁孔用盲深拍数"),
 }
 

@@ -148,6 +148,12 @@
    "file": "references/17-减速器箱体标准特征固化清单.md",
    "task": "减速器箱体标准特征固化清单：箱座 D01~D16 / 箱盖 C01~C11 强制编号、有/无(豁免)确认表、建模顺序、经验参数、验收硬门；含 templates/reducer_housing_checklist.json 机器可读模板",
    "tokens": "~4k"
+  },
+  {
+   "id": "18",
+   "file": "references/18-多零件配合与特征选型红线.md",
+   "task": "多零件配合与特征选型红线：坏例实测数字、特征选型（默认 Blind、对称镜像、禁 MidPlane 切除/双向贯穿、阵列规则）、箱体防丑摘要、齿轮轴分开型（齿轮孔+键槽+轴键槽+键）、轴段表、多零件逐件过门禁",
+   "tokens": "~3k"
   }
  ],
  "cases": [
@@ -625,6 +631,11 @@
    "question": "别人首次安装本 skill 为何弹出安装风险？如何处理",
    "answer": "WorkBuddy 安装前安全检测：60 个 .py + win32com/winreg/MessageBoxW/os.startfile/subprocess/shutil/os.remove/SetUserPreference 等系统操作 + description 强制措辞触发高风险（需手动确认）。按用户选择「只加声明不改包」：README 顶部安全与权限声明、NOTICE 第 7 条、SKILL description 中性化、index.json security_notice；包结构与脚本清单不变",
    "why": "系统操作是 SolidWorks 本地自动化建模必需，无法去除；把『会做什么/不做什么/为何弹提示』写清楚，安装者可逐项核对源码后放心确认；不带 eval/exec/网络/凭证访问"
+  },
+  {
+   "question": "别人用 skill 做的 rebuild_v2 减速器箱体/箱盖/轴/齿轮连接远差于本地（三角筋、轴承座怪、MidPlane 300mm 切穿箱盖、轴段缺、齿轮无孔、无审计）怎么解决",
+   "answer": "复核实测坏包：01_箱座 16 草图 0 全定义 0 尺寸 15 拉伸=11 MidPlane+4 双向贯穿；02_箱盖 11 草图 0 全定义 2 实体 3 个 MidPlane 切除（含 300mm）；轴 8/7/9 草图仅 2 张键槽全定义；无 audit json。v1.1.0：重写第8要则（默认 Blind、贴壁 UpToBody、对称一边+镜像、禁 MidPlane 切除/双向贯穿默认、阵列按机械设计）；新增 tools/feature_audit.py 并入 delivery_gate（坏件 FAIL、测试箱座1 PASS）；ref17 增 §0.5 G01~G06（弧形箱盖/矩形直筋/一体轴承座/无功能孔）；新增 references/18（齿轮轴分开型孔+键槽、轴段表逐段、逐件闭环）；§-0 加多零件输出克制；模板/index/CHANGELOG/VERSION 同步",
+   "why": "旧第8要则与 sw_extrude 用 symmetric→MidPlane 诱导整件 MidPlane 滥用；旧审计只查草图/几何，查不出终止类型滥用、实体数、齿轮缺孔、轴段缺段；坏例也没跑门禁。修复要点：把能力清单变回默认给定深度、镜像替代 MidPlane、把特征选型与配合缺口纳入机器门禁"
   }
  ],
  "tools": {
@@ -758,12 +769,23 @@
    "file": "tools/delivery_gate.py",
    "usage": "python tools\\delivery_gate.py <零件或目录> --json 交付门禁.json",
    "input": "一个或多个 .SLDPRT 或目录（目录取一级 *.SLDPRT）；要求每个零件旁挂 <零件>.audit.json",
-   "output": "交付门禁.json：sketch_audit / geometry_audit 各自结果、problems、status；退出码 0 全过 / 1 有失败 / 2 参数错误",
+   "output": "交付门禁.json：sketch_audit / feature_audit / geometry_audit 各自结果、problems、status；退出码 0 全过 / 1 有失败 / 2 参数错误",
    "criteria": [
-    "串联 sketch_audit.py + geometry_audit.py，两者都 PASS 且退出码 0 才允许宣布交付",
+    "串联 sketch_audit.py + feature_audit.py + geometry_audit.py，三者都 PASS 且退出码 0 才允许宣布交付",
     "缺 <零件>.audit.json 直接判 FAIL（防止只查草图约束不查最终几何）",
-    "不可降级条款：大任务（整机/百件）不得用坐标画法跳过全定义/双审计；未过=未完成并置顶【未完成】",
-    "减速器箱体任务必须先出 references/17 的箱体特征确认表（D01~D16 / C01~C11 逐条有/无+依据）"
+    "feature_audit FAIL（MidPlane 切除/双向贯穿/非Blind>50%/多实体/草图未全定义）直接判交付失败",
+    "不可降级条款：大任务（整机/百件）不得用坐标画法跳过全定义/三闸门；未过=未完成并置顶【未完成】",
+    "减速器箱体任务必须先出 references/17 的箱体特征确认表（D01~D16 / C01~C11 + G01~G06 外形红线）"
+   ]
+  },
+  "feature_audit": {
+   "file": "tools/feature_audit.py",
+   "usage": "python tools\\feature_audit.py <零件或目录> --json feature_audit.json",
+   "criteria": [
+    "MidPlane 切除=0；MidPlane 凸台≤2；双向贯穿=0",
+    "非 Blind 拉伸占比≤50%（拉伸特征≥4 个时）",
+    "单实体（bodies==1）；草图 100% 全定义；0 尺寸草图=0",
+    "输出 JSON：parts/status/results（每件 problems 可读）；退出码 0 全过 / 1 有失败 / 2 环境错误"
    ]
   }
  },
@@ -922,31 +944,33 @@
   "ref": "references/15-几何功能体检与防漏检.md"
  },
  "extrude_types_rule": {
-  "order": [
-   "盲拉到面/体优先改正",
-   "到斜壁/曲面/多实体 -> up_to_body(7)",
-   "明确面/基准面 -> up_to_surface(4)/up_to_selection(10)",
-   "自动下一面 -> up_to_next(11) 凸台 / through_next(2) 切除",
-   "留厚度/偏移 -> offset_from_surface(5)",
-   "两侧对称 -> midplane(6) 总深",
-   "双向 -> sd=False+end2/depth2",
-   "切除贯穿 -> through_all(1) / through_all_both(sd=False,T1=1,T2=1)"
+  "priority": [
+   "普通凸台/切除 -> blind(0) 单侧给定深度（默认；D1=图纸深度）",
+   "贴壁/曲面/止口（斜凸台类）-> up_to_body(7) / up_to_surface(4)",
+   "对称件 -> 做一边 blind，再草图镜像/特征镜像；禁止用 MidPlane 拉/切两侧",
+   "MidPlane(6) 仅允许按设计以基准面为中心的单个凸台/立筋（D1=总深度）；禁止 MidPlane 切除",
+   "through_all(1) 只用于贯穿整件通孔/通槽（单侧）；through_next(2) 只用于油标尺孔/油塞孔/放油孔/回油孔穿壁入腔",
+   "禁止把 through_all_both（sd=False,T1=1,T2=1）当默认",
+   "线性/圆周阵列只按机械设计真实等距组（等距螺栓孔组/PCD），核对数量/间距/起始位置",
+   "双向不同深 sd=False+end2/depth2：两侧都要图纸依据，能拆单侧就拆"
   ],
-  "selection_marks": "草图 mark0；终止参考面/基准面/实体 append mark1；实体用 SelectByID2(body.Name,'SOLIDBODY',...,True,1)；方向 Dir=True 为反向（凸台默认法向、切除默认反法向）",
+  "capabilities_kept": [
+   "up_to_next(11)",
+   "offset_from_surface(5) 留底偏移",
+   "up_to_selection(10) 选面/基准面",
+   "through_all(1)",
+   "through_next(2)"
+  ],
+  "selection_marks": "草图 mark0；终止参考面/基准面/实体 append mark1；实体 SelectByID2(body.Name,'SOLIDBODY',...,True,1)；Dir=True 为反向（凸台默认法向、切除默认反法向）",
   "pitfalls": [
    "offset_ref_plane 负偏距本机静默失效（用正偏距+基体放正侧）",
    "MidPlane D1=总深度",
-   "ThroughAllBoth 必须 sd=False 且两侧条件（单向 T1=9 只切一侧）",
-   "UpToVertex(3)/UpToSelection(10) 选实体顶点本机 2025 返回 None/被忽略 → 用参考基准面/OffsetFromSurface",
-   "单实体切除 UpToBody 只停第一面，不等于贯穿",
-   "OffsetReverse1=False 向草图偏、True 远离草图偏",
-   "油路孔/油塞孔禁止对穿壁孔拍固定盲深：要么没穿要么过切；用 through_next（练习04 斜油孔 -4672/直壁油塞孔 -1711 实测）"
+   "ThroughAllBoth 必须 sd=False 且 T1=T2=1（单向 T1=9 只切一侧）",
+   "UpToVertex(3)/UpToSelection(10) 选实体顶点本机 2025 不可靠，改用参考基准面/OffsetFromSurface/Blind",
+   "坏例：整件 11 个 MidPlane + 4 个双向贯穿 -> 箱盖 300mm 两侧对称切穿、箱座凸台各半拉错位"
   ],
-  "evidence": "练习01：7 草图全定义（圆/方/腰形/六边形 30°+圆45°+斜孔），bbox [-110,-70,0,127,87.1,60]，体积 1,866,480.9、29 面；练习02：11 草图，8 类凸台 dv=+1256.6/+2010.6/+2010.6/+2010.6/+1508.0/+2010.6/+603.2/+703.7，体积 204,113.98、26 面、bbox z -2..56；练习03：12 草图，9 类切除 dv=-301.6/-804.2/-402.1/-402.1/-402.1/-703.7/-402.1/-804.2/-301.6，体积 187,476.11、25 面；sketch_audit 3 件 30/30 全定义，网格抽检 7/17/20 点全过; 练习04：30°斜凸台 φ30 UpToBody +9902、斜油孔 φ16 ThroughNext −4672、直壁油塞孔 φ16.5 ThroughNext −1711，5 草图全定义、15 面、679,615.36 mm³、网格 13/13",
-  "ref": "references/16-拉伸类型与斜凸台练习.md",
-  "tool": "tools/sw_extrude.py",
-  "oil_port_rule": "油标尺孔/油塞孔/放油孔/回油孔/座孔/过孔等穿壁入腔孔：首选 through_next（自动穿凸台+壁、止于内壁面，整圈切穿，不用瞎拍盲深）；through_all 用于贯穿多层；through_all_both 用于内部面双向；只有真正盲孔（螺纹底孔/定位销盲孔）才 blind+标准深度/公式并加 solid_point/air_cylinder 验证",
-  "decision_gate": "每个拉伸凸台/切除创建前必须输出 [终止类型决策] 特征｜场景｜选用｜目标｜为什么不用Blind（若选Blind）｜校验；可用 sw_extrude.recommend_end_condition(kind,situation) 获取建议"
+  "enforced_by": "tools/feature_audit.py（MidPlane 切除=0、MidPlane 凸台≤2、双向贯穿=0、非 Blind≤50%、单实体、草图全定义）+ delivery_gate.py",
+  "ref": "SKILL 第 8 要则；references/16、references/18"
  },
  "env_gate_rule": {
   "tiers": {
@@ -997,7 +1021,15 @@
   "order": "推荐：主体/内腔 → 底凸缘/地脚 → 剖分凸缘 → 座凸台 → 加强筋(止于底缘) → 座孔 → 端盖孔 → 轴承旁螺栓孔 → 剖分面螺栓/销孔 → 回油沟 → 油标尺 → 放油孔/起盖 → 圆角；每草图 guard、每特征 [feat N]、交付前 delivery_gate",
   "templates": "templates/reducer_housing_checklist.json",
   "evidence": "测试箱座1 v8 按此链路：25 草图全定义、139 面、5,872,411.7 mm³、双审计 PASS；外部 127 组件件 0% 全定义被 delivery_gate 判 FAIL",
-  "ref": "references/17-减速器箱体标准特征固化清单.md；references/60 §10"
+  "ref": "references/17 §0.5 + G01~G06；templates/reducer_housing_checklist.json",
+  "shape_redlines": [
+   "G01 箱盖弧形拱顶（侧视大圆弧+两侧直边落到剖分面；禁方块盒）",
+   "G02 加强筋必须矩形直筋（厚≈0.85δ、止于凸台底缘）；禁三角形/楔形肋",
+   "G03 轴承座与箱壁/底板一体（R_b=R孔+(2.5~3.5)δ；内端不凸入内腔挡齿轮）；禁外贴马鞍块",
+   "G04 无功能孔禁止（箱盖只许 C04~C09 对应孔；多出的孔/大通槽删掉）",
+   "G05 特征选型红线（默认 Blind、对称做一边+镜像、禁 MidPlane 切除/双向贯穿默认）",
+   "G06 黄金样例 测试箱座1.SLDPRT（25/25 全定义、24 Blind+1 UpToBody、无 MidPlane、feature_audit PASS）"
+  ]
  },
  "output_restraint_rule": {
   "rule": "推理型模型（混元 Hunyuan / HY4 Flash、DeepSeek thinking、Claude thinking 等）加载本包时：内部推理只做「核对→决定」，不得复述条款原文、逐条重念箱体特征确认表（D01~D16/C01~C11）、一次性罗列全部特征清单；对外只允许 5 种固定块：一句加载声明、开工卡（含确认表，只出现一次）、每特征一行 [feat N]（+每凸台/切除前一行 [终止类型决策]）、交付总结或阻断卡、用户明确要求的讲解；禁止把思维过程自述、条款原文、废弃方案、参数试错写进任何对外文本；[feat N] 一行不能少但每行不能多写",
@@ -1022,5 +1054,18 @@
   "summary": "本包为本地离线 SolidWorks 建模经验包：不联网、不发起网络请求、不收集凭证、无 eval/exec/base64；会被客户端安全检测标为高风险的操作均为 SolidWorks 本地自动化建模所需（win32com COM、winreg 只读注册表、MessageBoxW 弹窗/os.startfile、subprocess、shutil/os.remove 仅清理自身临时文件、Get/SetUserPreference 临时改并还原）。",
   "expected_prompt": "WorkBuddy 上传/导入 Skill 安全检测：非高风险自动安装，高风险须手动确认；本包提示属该类，按 README「安全与权限声明」核对源码后可确认。",
   "ref": "README.md 安全与权限声明；NOTICE 第 7 条"
+ },
+ "feature_selection_rule": {
+  "rule": "拉伸/切除默认给定深度 Blind（单侧）；贴壁/曲面/止口才 UpToBody/UpToSurface；对称件做一边 Blind 再镜像；MidPlane 仅必要时单个中心凸台、禁止切除；ThroughAll 仅通孔、ThroughNext 仅油路穿壁；禁止双向贯穿默认；阵列只按机械设计等距组",
+  "evidence": "坏例 rebuild_v2：01_箱座 16 草图 0 全定义 0 尺寸 15 拉伸=11 MidPlane+4 双向贯穿；02_箱盖 11 草图 0 全定义 2 实体 切除-拉伸2 两侧对称 300mm 切出大洞；轴 8/7/9 草图仅 2 全定义。黄金 测试箱座1：25/25、24 Blind+1 UpToBody、feature_audit PASS",
+  "enforced_by": "tools/feature_audit.py；delivery_gate.py 三闸门",
+  "ref": "SKILL 第 8 要则；references/18"
+ },
+ "gear_shaft_pair_rule": {
+  "rule": "齿轮轴分开型：齿轮必须有中心轴孔（φ=轴段直径）+ 键槽（b×t2，长度按轮毂）+ 轮毂；轴有对应轴段与键槽（b×t1）+ 轴向定位；键独立零件 b×h×L；装配同轴；缺一项=未完成",
+  "check_table": "[配合对] 齿轮↔轴段φd：齿轮孔✓｜齿轮键槽 b×t2✓｜轴键槽 b×t1✓｜键 b×h×L✓｜轴向定位✓",
+  "shaft_segments": "先列轴段表（段号/直径/长度/功能/圆角倒角/配合件）再逐段建模；段数不得省、总长=ΣL、轴颈=轴承内径、齿轮段=齿轮孔径；草图全定义（坏例轴段草图 0 尺寸不合格）",
+  "evidence": "坏例截图：齿轮无中心孔无键槽悬在轴旁、键只画在轴上；坏包无齿轮零件；三轴 8/7/9 草图仅 2 张键槽全定义",
+  "ref": "references/18 §4~§5"
  }
 }

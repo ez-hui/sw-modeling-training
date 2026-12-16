@@ -267,3 +267,19 @@
   3) `SKILL.md` frontmatter description **中性化**：「【SolidWorks/SW 建模先读·强制】只要用户要求…必须先加载本技能」→「SolidWorks/SW 建模前建议先加载本技能：适用于…」；结尾「不得/禁止」→「不应/应先…」（正文流程与审计条款不变）；
   4) `index.json` 增 `security_notice` 与 decision；VERSION → **1.0.4**。
 - **未改**：发布包文件结构 / 脚本清单不变（用户选择）；三处 sync_all 差异 0；GitHub main + Release v1.0.4。
+
+### 追加 33（2026-12-16 21:55 · v1.1.0：特征选型红线重写 + feature_audit 并入交付门禁 + 箱体防丑/齿轮轴-轴段/多零件配套）
+- **背景（用户反馈坏例）**：别人用本包做的 `rebuild_v2_减速器总装_完整.zip` 远差于本地：箱座加强筋三角、轴承座像外贴马鞍、箱盖被「两侧对称 300mm 切除」切出大洞、齿轮（轴分开型）无中心孔/键槽悬在轴旁、轴段不做、无审计就交付。
+- **实测复核（SW 打开坏/好件读特征树）**：
+  - 坏 `01_箱座`：16 草图 0 全定义、0 尺寸；15 拉伸 = 11 个 MidPlane（9 凸台+2 切除）+ 4 个双向贯穿；无审计 JSON。
+  - 坏 `02_箱盖`：11 草图 0 全定义、2 实体；11 拉伸 = 6 MidPlane 凸台 + 3 MidPlane 切除（含 300mm）+ 2 双向贯穿；方块盒非弧形。
+  - 坏 `03/04/05` 轴：8/7/9 草图各仅 2 张键槽草图全定义，轴段草图 0 尺寸。
+  - 黄金 `测试箱座1.SLDPRT`：25/25 全定义、83 尺寸、24 Blind + 1 UpToBody、无 MidPlane、单实体。好例 `箱座` 33/35、`箱盖`（弧形拱顶）27/29、`高速轴` 2/3（仍有少量欠定义，也需返工）。
+  - 结论：不是「审计没用」，是坏执行者没跑审计且旧审计查不到「特征选型滥用/多实体/齿轮缺孔/轴段缺段」。
+- **修改**：
+  1) **第 8 要则重写**（SKILL + PROMPT_PACK + README）：默认给定深度 `Blind`（单侧）→ 贴壁/曲面才 `UpToBody`/`UpToSurface`；对称件做一边 Blind 再镜像；MidPlane 仅必要时单个中心凸台、**禁止 MidPlane 切除**；`ThroughAll` 仅贯穿通孔、`ThroughNext` 仅油路穿壁；**禁止 `through_all_both` 当默认**；线性/圆周阵列只按机械设计等距组。`sw_extrude._RECOMMEND` 的 symmetric 改 `blind`（新增 center_boss→midplane），docstring 加选型红线；ref16 顶部加「能力清单≠默认用法」警告。
+  2) **新增 `tools/feature_audit.py`**（并入 `delivery_gate.py` 三闸门）：判 MidPlane 切除=0、MidPlane 凸台≤2、双向贯穿=0、非 Blind 占比≤50%（拉伸≥4）、单实体、草图 100% 全定义、0 尺寸草图=0。实测：`测试箱座1` PASS；坏 `01_箱座` FAIL（0/16、MidPlane 切除 2、双向贯穿 4、非 Blind 100%）；`02_箱盖` FAIL（0/11、2 实体、MidPlane 切除 3、双向贯穿 2）；`03_输入轴` FAIL（2/8、0 尺寸 6 张）；`delivery_gate.py 测试箱座1` PASS、坏 `01_箱座` FAIL。
+  3) **箱体防丑红线**（ref17 新增 §0.5 G01~G06 + 改 D04/D10/C01）：箱盖弧形拱顶（禁方块盒）、加强筋矩形直筋（禁三角/楔形）、轴承座与箱壁一体（R_b=R孔+2.5~3.5δ、内端不凸入内腔、禁马鞍块）、无功能孔禁止、特征选型红线、黄金样例；`templates/reducer_housing_checklist.json` 同步条目名/红线/验证。
+  4) **新增 `references/18-多零件配合与特征选型红线.md`**：坏例实测表；特征选型红线表；箱体外形摘要；**齿轮轴分开型**（齿轮必须有轴孔+键槽+轮毂，轴有对应键槽+轴向定位，键独立零件；交付 `[配合对]` 表）；**轴段表**逐段建模不得省段；多零件逐件过三闸门才下一件。
+  5) **§-0 输出克制** 增第 6 条：多零件输出更省、单件未过 `delivery_gate.py` 不得开始下一件。
+  6) `references/20` 新增 **K8**；`index.json` 增 `feature_selection_rule` / `gear_shaft_pair_rule` / `tools.feature_audit`、更新 `extrude_types_rule` / `housing_feature_rule` / `tools.delivery_gate` / ref18 / decision；README 目录/三闸门/选型红线；VERSION → **1.1.0**。
