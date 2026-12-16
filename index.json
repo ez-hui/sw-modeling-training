@@ -620,6 +620,11 @@
    "question": "调用经验包时为什么一些模型（混元 HY4 Flash）会在思考里把过程说出来、还说好多特征；怎么压掉",
    "answer": "原因分两层：①思考被显示=推理模型 reasoning 通道 + 客户端展示，skill 管不了；②『说好多特征』=本包是检查表流程（逐特征 [feat N] L64/67、确认表 D01~D16 L115、终止类型决策 L515），模型在推理里逐条对账。v1.0.3 新增『§-0 输出克制条款』（SKILL）/『§2B』（PROMPT_PACK）：内部推理只核对不复述，对外只允许 5 种固定块，确认表只在开工卡出现一次，禁止思考自述/条款原文/废弃方案/参数试错进入对外文本；[feat N] 一行不能少但每行不能多写",
    "why": "审计留痕（逐特征行、确认表）是 127 组件 0% 全定义翻车后的防漏检机制不能砍；能砍的是重复口播与冗余展开；混元等推理模型对高显著条款遵循度高，故把克制条款放在 SKILL §0 之前并同步到 PROMPT_PACK/ref17/README"
+  },
+  {
+   "question": "别人首次安装本 skill 为何弹出安装风险？如何处理",
+   "answer": "WorkBuddy 安装前安全检测：60 个 .py + win32com/winreg/MessageBoxW/os.startfile/subprocess/shutil/os.remove/SetUserPreference 等系统操作 + description 强制措辞触发高风险（需手动确认）。按用户选择「只加声明不改包」：README 顶部安全与权限声明、NOTICE 第 7 条、SKILL description 中性化、index.json security_notice；包结构与脚本清单不变",
+   "why": "系统操作是 SolidWorks 本地自动化建模必需，无法去除；把『会做什么/不做什么/为何弹提示』写清楚，安装者可逐项核对源码后放心确认；不带 eval/exec/网络/凭证访问"
   }
  ],
  "tools": {
@@ -1012,5 +1017,10 @@
   ],
   "evidence": "混元 HY4 Flash 等推理模型调用本包时，把内部核对当正文输出，思考/回复里念大量特征名与条款，既吵又费 token",
   "ref": "SKILL.md §-0；PROMPT_PACK.md §2B；references/17 §0；README 强制流程"
+ },
+ "security_notice": {
+  "summary": "本包为本地离线 SolidWorks 建模经验包：不联网、不发起网络请求、不收集凭证、无 eval/exec/base64；会被客户端安全检测标为高风险的操作均为 SolidWorks 本地自动化建模所需（win32com COM、winreg 只读注册表、MessageBoxW 弹窗/os.startfile、subprocess、shutil/os.remove 仅清理自身临时文件、Get/SetUserPreference 临时改并还原）。",
+  "expected_prompt": "WorkBuddy 上传/导入 Skill 安全检测：非高风险自动安装，高风险须手动确认；本包提示属该类，按 README「安全与权限声明」核对源码后可确认。",
+  "ref": "README.md 安全与权限声明；NOTICE 第 7 条"
  }
 }

@@ -7,6 +7,24 @@
 纯 Markdown / JSON / Python，语言中立：DSH / Kimi / GPT / Codex / Claude 读到的是同一套结论。
 本包不提供 SolidWorks API（可选底座 `solidworks-automation` 由用户自行安装，见 `NOTICE`）。
 
+## 安全与权限声明（安装前请读）
+
+本技能是**本地离线**的 SolidWorks 建模经验包：**不联网、不主动发起网络请求、不收集/上传数据、不读取账号/密钥/浏览器信息、不含 `eval/exec/base64` 或混淆代码**。安装或运行包内脚本时，会按建模任务需要在本机做以下操作（全部明文开源，可逐行审阅）：
+
+| 操作 | 所在脚本 | 用途 |
+|---|---|---|
+| `win32com` COM 调用 SolidWorks | 建模驱动脚本、`tools/`、`Toolboxskill/scripts/` | 你要求建模时建草图 / 拉伸 / 切除 / 工程图等 |
+| 读注册表 `HKEY_CLASSES_ROOT\SldWorks.Application` | `tools/check_env.py` | 判断 SolidWorks 是否安装（环境判级 L2 / L1.5 / L0） |
+| 弹窗 + 桌面写说明 + `os.startfile` | `tools/install_guide.py` | 缺底座时提示安装方法（无 GUI 改为终端打印；**禁止自动静默安装**） |
+| `subprocess` 调 Python 子脚本 | `tools/delivery_gate.py`、`tools/install_guide.py` | 串联双审计 / 调用安装引导 |
+| 复制 / 删除文件 | `tools/sync_all.py`、`tools/install_skill.py` 及构建脚本 | 仅在包自身目录 / `~/.workbuddy/skills` / 工作目录内同步与清理脚本自己的临时 JSON |
+| 读写 SolidWorks 用户设置（`Get/SetUserPreference`） | `tools/settings_guard.py` | 建模期间临时改设置，结束**还原并回读校验** |
+| 写工作目录（模型 `.SLDPRT`、审计 JSON、截图） | 各建模 / 审计脚本 | 保存你要求的模型与审计结果 |
+
+- **不做什么**：不执行 `eval/exec` 动态代码、不发起网络请求、不收集凭证、不写系统配置/开机项、不删除用户目录文件（`os.remove` 只删脚本自己生成的临时 JSON）。
+- **为什么客户端会弹「安装风险 / 需手动确认」**：这是 WorkBuddy 对「含可执行脚本 + 系统操作」技能的统一安全检测（非高风险自动安装、高风险须手动确认）。本包触发项即上表（COM、注册表读取、弹窗、子进程、文件复制删除等），均为 SolidWorks 本地自动化建模所需；来源 MIT 开源（`LICENSE` / `NOTICE`），可按上表逐项核对源码后再确认安装。
+- 可选脚本（`cases/` 案例、`tools/build_housing_*` 训练、`sync_all.py` / `install_skill.py` 维护）只在**手动调用**时运行，正常建模不会自动执行它们。
+
 ## 为什么值得装
 
 `solidworks-automation` 提供「手」：COM 封装、基础草图/拉伸/切除/导出。

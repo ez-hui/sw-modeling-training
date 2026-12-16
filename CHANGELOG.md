@@ -257,3 +257,13 @@
   4) `README.md` 强制流程节新增「输出克制（混元等推理模型）」一段；`index.json` 新增 `output_restraint_rule` 与 decision。
 - **边界**：reasoning 通道是否显示由模型/客户端决定（想完全看不到需在客户端关闭思考展示）；本条款约束的是模型对外输出与「推理里不复述清单」；审计留痕（逐特征行、确认表、双审计）一条不砍。
 - **实测**：条款落位核对（SKILL §-0 在 §0 前、PROMPT_PACK §2B、ref17、README、index.json 键存在）；`py_compile` 无脚本改动；三处 sync 差异 0。
+
+### 追加 32（2026-12-16 20:45 · v1.0.4：首次安装安全风险提示说明（只加声明 / description 中性化，不改包结构））
+- **背景**：用户反馈别人首次安装本 skill 时客户端提示「安装风险 / 需手动确认」；用户选择「只加声明不改包」。
+- **原因**：WorkBuddy 对上传/导入 Skill 先做安全检测（非高风险自动继续安装、高风险始终须手动确认）。本包命中项：60 个 .py（tools 22 + cases 35 + Toolboxskill 3，147 文件中占四成）+ 系统操作（win32com COM、`winreg` 读注册表、`ctypes` MessageBoxW 弹窗 + `os.startfile`、`subprocess`、`shutil`/`os.remove`、`Get/SetUserPreference`）+ description 的「【…强制】必须先加载」措辞 + 外部 URL；已复检包内无 `eval/exec/base64/socket/urllib/requests` 调用。
+- **修改（不改包结构）**：
+  1) `README.md` 顶部新增 **「安全与权限声明（安装前请读）」**：操作/脚本/用途对照表、不做什么、为什么弹风险提示、可选脚本不自动运行；
+  2) `NOTICE` 新增第 7 条「安全与权限声明（安装风险提示说明）」；
+  3) `SKILL.md` frontmatter description **中性化**：「【SolidWorks/SW 建模先读·强制】只要用户要求…必须先加载本技能」→「SolidWorks/SW 建模前建议先加载本技能：适用于…」；结尾「不得/禁止」→「不应/应先…」（正文流程与审计条款不变）；
+  4) `index.json` 增 `security_notice` 与 decision；VERSION → **1.0.4**。
+- **未改**：发布包文件结构 / 脚本清单不变（用户选择）；三处 sync_all 差异 0；GitHub main + Release v1.0.4。

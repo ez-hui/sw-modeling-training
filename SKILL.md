@@ -1,6 +1,6 @@
 ---
 name: sw-modeling-training
-description: "【SolidWorks/SW 建模先读·强制】只要用户要求用 SolidWorks（SW）建模、画草图、建零件、改模型、做装配、出工程图或建机械零件（箱座/箱体/轴/齿轮/端盖/法兰等），必须先加载本技能，再调用 solidworks-automation 或任何其他 SW 自动化技能/插件。本技能给出：调用顺序硬门（先声明已加载 + 开工卡）、建模八要则、草图原点与基准、草图全定义守卫 sketch_guard、双审计（草图 sketch_audit + 几何体检 geometry_audit）、设置只读守卫、圆角/倒角规则、无底座引导、减速器箱体标准特征固化清单、交付门禁、输出克制（推理模型勿念思考/勿复述特征清单）、坑清单与实测案例。未输出开工卡不得调用任何 SolidWorks API；环境判 L1.5/L0 时禁止开工（不得用 raw COM 硬做），必须先弹窗引导并停止；大任务不得降级，未过双审计=未完成。"
+description: "SolidWorks/SW 建模前建议先加载本技能：适用于 SolidWorks 建模、画草图、建零件 / 改模型 / 做装配 / 出工程图，或建机械零件（箱座 / 箱体 / 轴 / 齿轮 / 端盖 / 法兰等）；加载后再调用 solidworks-automation 或任何其他 SW 自动化技能/插件。本技能给出：调用顺序硬门（先声明已加载 + 开工卡）、建模八要则、草图原点与基准、草图全定义守卫 sketch_guard、双审计（草图 sketch_audit + 几何体检 geometry_audit）、设置只读守卫、圆角/倒角规则、无底座引导、减速器箱体标准特征固化清单、交付门禁、输出克制（推理模型勿念思考/勿复述特征清单）、坑清单与实测案例。未输出开工卡不应调用任何 SolidWorks API；环境判 L1.5/L0 时应先弹窗引导并停止（不用 raw COM 硬做）；大任务不降级，未过双审计=未完成。"
 metadata: { "openclaw": { "os": ["win32"], "requires": { "anyBins": ["python"] } } }
 ---
 

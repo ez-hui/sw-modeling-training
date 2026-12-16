@@ -46,3 +46,14 @@ Licensed under the MIT License — see LICENSE.
    - SolidWorks 本体与 API 为商业软件，不包含在本包内。
 
 本包中的设计规则、检查脚本、案例文档为原创，按 MIT 许可发布；仅供参考，不构成工程安全承诺。
+
+7) 安全与权限声明（安装风险提示说明）：
+   - 本包脚本仅本地运行：不发起网络请求（无 socket / urllib / requests 调用）、不读取凭证、不含 eval/exec/base64/混淆代码。
+   - 会被客户端安全检测标记的系统操作（均为 SolidWorks 本地自动化建模所需，源码可逐行审阅）：
+     win32com COM 调用 SolidWorks；tools/check_env.py 读取注册表 HKEY_CLASSES_ROOT\SldWorks.Application；
+     tools/install_guide.py 使用 ctypes MessageBoxW 弹窗 + 桌面写说明 + os.startfile；tools/delivery_gate.py、install_guide.py 使用 subprocess；
+     tools/sync_all.py、tools/install_skill.py 及构建脚本使用 shutil 复制 / os.remove 删除脚本自身临时文件；
+     tools/settings_guard.py 读写 SolidWorks 用户设置（结束还原并回读校验）。
+   - 客户端「安装风险 / 需手动确认」提示是 WorkBuddy 对「可执行脚本 + 系统操作」技能的统一安全检测（非高风险自动安装、高风险须手动确认），
+     并非包被判定恶意；请按 README「安全与权限声明」逐项核对源码后确认。可选脚本（cases/、build_housing_*、sync_all.py、install_skill.py）
+     仅在手动调用时运行，建模不会自动执行。
