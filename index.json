@@ -142,6 +142,12 @@
    "file": "references/90-L0指令单模式.md",
    "task": "L0 指令单模式：没 SW / 没 Python / 用户选择手工时，输出的六段建模指令单（开工卡→特征表→逐步操作→自检→坑）",
    "priority": "fallback"
+  },
+  {
+   "id": "17",
+   "file": "references/17-减速器箱体标准特征固化清单.md",
+   "task": "减速器箱体标准特征固化清单：箱座 D01~D16 / 箱盖 C01~C11 强制编号、有/无(豁免)确认表、建模顺序、经验参数、验收硬门；含 templates/reducer_housing_checklist.json 机器可读模板",
+   "tokens": "~4k"
   }
  ],
  "cases": [
@@ -604,6 +610,11 @@
    "question": "外部用户反馈：L1.5 环境下跳过 §-3 弹窗引导与停止、用 raw COM 硬做、sketch_audit 报错用自建校验替代、审计未执行只写脚注",
    "answer": "把 L1.5 明确为禁止开工档：SKILL 硬门/§-3 触发含 L1.5 且新增阻断卡；check_env L1.5/L0 打印 ⛔ 禁止开工(exit 1)；install_guide 单独 --no-gui 拒绝(exit 2，仅 --no-gui --test-only 测试)；sketch_audit/geometry_audit 缺底座 exit 2 并给处理步骤；第 5 要则加红线：审计未执行=未完成，禁止自建校验替代，限制项必须置顶；PROMPT_PACK/README/安装与验收/references/20 K6 同步",
    "why": "旧 §-3 只提 L0/L1，L1.5 被解释成灰色地带；工具链不完整时底座 API 与双审计都不可用，继续建模会让交付无审计兜底；加固后用 check_env --simulate-no-base 实测输出阻断、install_guide --no-gui 被拒绝、无底座 sketch_audit 退出码 2"
+  },
+  {
+   "question": "外部 127 组件减速器整机为什么这么烂、怎么和本地不一样；并对减速器箱体固化大概特征",
+   "answer": "诊断：执行者没按 skill 走——草图 0/6% 全定义（实测 01箱座 16/0、02箱盖 11/0、03输入轴 8/2，3 件全 FAIL），无开工卡/guard/双审计，把已知限制写第八节仍称验收 ✓；不是 skill 能力问题而是违规交付。v1.0.2 加固：① references/17 减速器箱体标准特征固化清单（箱座 D01~D16 / 箱盖 C01~C11 + templates/reducer_housing_checklist.json）强制开工卡附确认表；② 不可降级条款（大任务也不得坐标画法跳全定义/双审计，未过=未完成置顶）；③ tools/delivery_gate.py 串联双审计（缺 .audit.json 直接 FAIL）；④ K7 记录、SKILL/PROMPT/README/index 同步；三处 sync + GitHub v1.0.2",
+   "why": "那批模型草图全定义率 6%（35 草图 2 个全定义）直接被 sketch_audit 判 3 件全 FAIL；本地测试箱座 25/25 全定义+双审计 PASS，根本差异在是否执行硬门。箱体清单把常见特征（主体/底凸缘/剖分凸缘/轴承座/座孔/两座间螺栓/端盖孔/剖分螺栓/销孔/加强筋/回油沟/油标尺斜凸台/放油孔/起盖/圆角+箱盖全项）固化成编号确认表，并用 delivery_gate 做机器门禁"
   }
  ],
  "tools": {
@@ -731,6 +742,18 @@
     "完全贯穿-两者用 sd=False,T1=1,T2=1（单向 T1=9 只切一侧）",
     "UpToVertex(3)/UpToSelection(10) 选实体顶点本机 SW2025 失败/被忽略 → 改参考基准面或 OffsetFromSurface；创建后核对体积/网格点",
     "油路孔/油塞孔等穿壁入腔孔首选 through_next（自动止于内壁面）；真正盲孔才 blind+深度依据；每特征写 [终止类型决策] 并做 air_cylinders/solid_point 网格验证"
+   ]
+  },
+  "delivery_gate": {
+   "file": "tools/delivery_gate.py",
+   "usage": "python tools\\delivery_gate.py <零件或目录> --json 交付门禁.json",
+   "input": "一个或多个 .SLDPRT 或目录（目录取一级 *.SLDPRT）；要求每个零件旁挂 <零件>.audit.json",
+   "output": "交付门禁.json：sketch_audit / geometry_audit 各自结果、problems、status；退出码 0 全过 / 1 有失败 / 2 参数错误",
+   "criteria": [
+    "串联 sketch_audit.py + geometry_audit.py，两者都 PASS 且退出码 0 才允许宣布交付",
+    "缺 <零件>.audit.json 直接判 FAIL（防止只查草图约束不查最终几何）",
+    "不可降级条款：大任务（整机/百件）不得用坐标画法跳过全定义/双审计；未过=未完成并置顶【未完成】",
+    "减速器箱体任务必须先出 references/17 的箱体特征确认表（D01~D16 / C01~C11 逐条有/无+依据）"
    ]
   }
  },
@@ -933,5 +956,37 @@
   "audit_redline": "sketch_audit / geometry_audit 任一因缺底座、导入报错、未运行或退出码非 0 = 交付未完成；不得用自建校验或口头说明替代；限制/未完成项必须置顶，不得只写脚注",
   "tools": "check_env.py（L1.5/L0 打印 ⛔ 禁止开工，exit 1）；install_guide.py（单独 --no-gui 拒绝，需 --no-gui --test-only）；sketch_audit.py / geometry_audit.py（缺底座 exit 2 + 处理步骤）",
   "evidence": "2026-12-16 外部用户反馈：L1.5 跳过 install_guide 直接用 raw COM 完成装配修复、sketch_audit RuntimeError 被自建校验替代、事后才补 --no-gui；已按上表加固并实测 exit 1/2 行为"
+ },
+ "anti_downgrade_rule": {
+  "rule": "任务再大（整机/百件）也不得用绝对坐标画草图跳过全定义、不得跳过双审计；未过双审计 = 未完成，最终回复必须置顶【未完成】并停止；禁止用「几何精度不受影响/后续再补约束/不影响装配」当交付；大任务拆批次，每批过 delivery_gate.py",
+  "evidence": "外部 127 组件减速器整机总结自认草图全定义率 0% 仍标验收 ✓；实测审其 zip：01箱座 16草图 0全定义，02箱盖 11/0，03输入轴 8/2，合计 35/2 (6%)，3 件全 FAIL；delivery_gate 对反馈箱座 FAIL、对合格测试箱座 PASS",
+  "ref": "references/20-坑清单.md K7；references/17-减速器箱体标准特征固化清单.md"
+ },
+ "housing_feature_rule": {
+  "when": "箱体 / 箱座 / 箱盖 / 减速器外壳建模任务",
+  "must": "开工卡必须附「箱体特征确认表」：箱座 D01~D16、箱盖 C01~C11 逐条 有/无(豁免)+依据+关键参数；必做项不得漏；无确认表不许画第一张草图",
+  "checklist": [
+   "D01 主体(外壁+内腔+底板)",
+   "D02 底凸缘+地脚孔",
+   "D03 剖分凸缘(环形)",
+   "D04 轴承座凸台(端面共面、两两座间留螺栓位)",
+   "D05 座孔",
+   "D06 轴承旁螺栓孔(两座之间)",
+   "D07 端盖螺钉孔",
+   "D08 剖分面连接螺栓孔",
+   "D09 定位销孔(条件：有箱盖配作必做)",
+   "D10 加强筋(止于凸台底缘)",
+   "D11 回油沟",
+   "D12 油标尺斜凸台+斜孔",
+   "D13 放油孔",
+   "D14 起盖螺钉孔",
+   "D15 圆角/倒角",
+   "D16 条件项"
+  ],
+  "cover": "C01 主体 → C02 剖分凸缘 → C03 上半轴承座+座孔 → C04 轴承旁螺栓孔 → C05 端盖螺钉孔 → C06 剖分面螺栓孔+销孔 → C07 窥视孔+视孔盖螺孔 → C08 通气器/油杯 → C09 起盖螺钉孔 → C10 吊耳 → C11 圆角",
+  "order": "推荐：主体/内腔 → 底凸缘/地脚 → 剖分凸缘 → 座凸台 → 加强筋(止于底缘) → 座孔 → 端盖孔 → 轴承旁螺栓孔 → 剖分面螺栓/销孔 → 回油沟 → 油标尺 → 放油孔/起盖 → 圆角；每草图 guard、每特征 [feat N]、交付前 delivery_gate",
+  "templates": "templates/reducer_housing_checklist.json",
+  "evidence": "测试箱座1 v8 按此链路：25 草图全定义、139 面、5,872,411.7 mm³、双审计 PASS；外部 127 组件件 0% 全定义被 delivery_gate 判 FAIL",
+  "ref": "references/17-减速器箱体标准特征固化清单.md；references/60 §10"
  }
 }

@@ -31,6 +31,8 @@
 
 声明已加载 → `check_env` 判级 → **环境不是 L2/L1 → 阻断卡 + 停止**（§-3：跑 `install_guide.py` 必须弹窗，禁止 `--no-gui`、禁止用 raw COM 硬做、禁止用自建校验替代审计）→ L2 才输出开工卡 → 逐草图 `sketch_guard.require_defined` → 逐特征 `[feat N]` 汇报 → 过定义复核 → `settings_guard` 设置只读（19 项快照/还原/回读）→ 保存前几何自检 → 双审计 → 截图目检。
 
+**不可降级 + 箱体固化**：大任务（整机/百件）不得用绝对坐标画草图跳过全定义；未过双审计 = 未完成，最终回复必须置顶【未完成】。箱体任务必须按 `references/17` 输出「箱体特征确认表」（箱座 D01~D16 / 箱盖 C01~C11）；交付前跑 `tools/delivery_gate.py` 串联双审计（两者都 PASS、退出码 0 才可宣布完成）。
+
 ### 4. 难特征有现成套路（不是「只会给定深度」）
 
 - **倾斜基准面**：基准面 + 基准轴 + 夹角（`tools/sw_datum.py`）+ 位姿法向核对；
@@ -71,12 +73,13 @@ sw-modeling-training/
 ├─ 安装与验收.md / 激活提示词.md
 ├─ LICENSE / NOTICE / VERSION / CHANGELOG.md / .gitignore
 ├─ 移植说明.md
-├─ references/（19 篇）
-│   ├─ 00-图纸校验.md、05-设计原则.md、10-齿轮方程式.md、12-草图原点基准与全定义.md、13-对称特征镜像与阵列.md、14-倾斜基准面与斜凸台.md、15-几何功能体检与防漏检.md、16-拉伸类型与斜凸台练习.md
+├─ references/（20 篇）
+│   ├─ 00-图纸校验.md、05-设计原则.md、10-齿轮方程式.md、12-草图原点基准与全定义.md、13-对称特征镜像与阵列.md、14-倾斜基准面与斜凸台.md、15-几何功能体检与防漏检.md、16-拉伸类型与斜凸台练习.md、17-减速器箱体标准特征固化清单.md
 │   ├─ 20-坑清单.md、30-通用顺序.md、40-Toolbox路线.md、50-斜齿轮.md
 │   ├─ 60-箱体类零件.md、62-箱体实例剖析.md、70-减速器型式与设计.md、75-箱体细节与校核.md
 │   └─ 80-轴的结构设计.md、85-装配组织.md、90-L0指令单模式.md
-├─ tools/（21 个 py）
+├─ templates/（reducer_housing_checklist.json —— 箱体标准特征固化清单模板）
+├─ tools/（22 个 py）
 │   ├─ check_env.py        环境判级（L2/L1.5/L0）
 │   ├─ sw_symmetry.py      对称特征：草图镜像/线性阵列/圆周阵列 + 特征镜像（第 7 要则）
 │   ├─ sw_datum.py         倾斜基准面：偏置面/两基准面交线轴/斜面（基准面+轴+夹角）/位姿核对
@@ -84,6 +87,7 @@ sw-modeling-training/
 │   ├─ sketch_guard.py     草图守卫：全定义/过原点/基准唯一/无串联/无过定义/无重复尺寸
 │   ├─ sketch_audit.py     草图审计：全定义/基准/尺寸链/过定义逐件扫描 + JSON
 │   ├─ geometry_audit.py   几何功能体检 v2：面三角网格点内外采样（air_cylinders/air_boxes/solid_points）+ 射线 + 体积/bbox/面数（草图审计的补充）
+│   ├─ delivery_gate.py    交付门禁：串联 sketch_audit + geometry_audit（要求旁挂 .audit.json）；两者 PASS+退出码 0 才可宣布完成
 │   ├─ settings_guard.py   设置只读守卫（默认 19 项快照→还原→回读校验）
 │   ├─ install_guide.py    无底座引导：弹窗 + 桌面说明 txt（--html 可选）
 │   ├─ install_skill.py    把经验包装进客户端 skills 目录（让技能被模型看见）

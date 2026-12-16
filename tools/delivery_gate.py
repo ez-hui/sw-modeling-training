@@ -1,0 +1,153 @@
+# -*- coding: utf-8 -*-
+"""交付门禁：串联 sketch_audit + geometry_audit，两个都退出码 0 才允许宣布交付。
+
+用途（SKILL 第 5 要则 / references/17 箱体固化清单）：
+    交付前不允许只口头说「审计过了」或只用自建校验替代。用本脚本一次跑完：
+
+    python tools\\delivery_gate.py "模型\\箱体" --json 交付门禁.json
+    python tools\\delivery_gate.py a.SLDPRT b.SLDPRT
+
+行为：
+  1) 收集路径中的 .SLDPRT（目录取一级 *.SLDPRT）；
+  2) 跑 sketch_audit.py（全部零件）→ 必须 status=pass / 退出码 0；
+  3) 对每个零件找旁挂 <零件>.audit.json（功能体检规格），逐个跑 geometry_audit.py；
+     缺 .audit.json 直接判 FAIL（避免"只查草图约束、不查最终几何"的漏检）；
+  4) 汇总写 交付门禁.json，打印 PASS/FAIL 与失败项；
+  5) 退出码：0 全过，1 有失败，2 环境/参数错误。
+
+本脚本不建模、不改模型；只读审计。
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PY = sys.executable
+
+
+def _run(cmd, timeout=600):
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    return proc.returncode, (proc.stdout or ""), (proc.stderr or "")
+
+
+def collect_parts(paths):
+    files = []
+    for p in paths:
+        p = os.path.abspath(p)
+        if os.path.isdir(p):
+            files.extend(sorted(glob.glob(os.path.join(p, "*.SLDPRT"))))
+        elif os.path.isfile(p) and p.upper().endswith(".SLDPRT"):
+            files.append(p)
+        else:
+            raise SystemExit("路径不是 .SLDPRT 或目录: %s" % p)
+    # 去重保序
+    seen = set()
+    out = []
+    for f in files:
+        k = os.path.normcase(f)
+        if k not in seen:
+            seen.add(k)
+            out.append(f)
+    if not out:
+        raise SystemExit("没有找到 .SLDPRT 文件")
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="交付门禁 = sketch_audit + geometry_audit（两者都过才 PASS）")
+    ap.add_argument("paths", nargs="+", help=".SLDPRT 文件或目录（目录取一级 *.SLDPRT）")
+    ap.add_argument("--json", dest="json_out", default="交付门禁.json", help="汇总 JSON 输出（默认 交付门禁.json）")
+    ap.add_argument("--allow-no-spec", action="store_true",
+                    help="测试用：允许缺 <零件>.audit.json（仍算失败风险，不建议正式使用）")
+    args = ap.parse_args(argv)
+
+    parts = collect_parts(args.paths)
+    result = {
+        "schema": "sw-modeling-training/delivery-gate/1",
+        "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "parts": parts,
+        "sketch_audit": None,
+        "geometry_audit": [],
+        "problems": [],
+        "status": "fail",
+    }
+
+    # 1) sketch_audit
+    sketch_json = os.path.join(tempfile.gettempdir(), "delivery_gate_sketch.json")
+    if os.path.exists(sketch_json):
+        os.remove(sketch_json)
+    code, out, err = _run([PY, os.path.join(HERE, "sketch_audit.py")] + parts + ["--json", sketch_json])
+    sa = {"exit_code": code, "stdout_tail": out.strip().splitlines()[-8:]}
+    if os.path.isfile(sketch_json):
+        try:
+            d = json.load(open(sketch_json, encoding="utf-8"))
+            sa["summary"] = d.get("summary")
+        except Exception as exc:
+            sa["parse_error"] = str(exc)
+    else:
+        sa["error"] = (err or out).strip()[:500]
+    result["sketch_audit"] = sa
+    if code != 0:
+        result["problems"].append("sketch_audit 退出码 %d（见 sketch_audit）" % code)
+    elif not (sa.get("summary") or {}).get("status") == "pass":
+        result["problems"].append("sketch_audit 未返回 pass")
+
+    # 2) geometry_audit（逐件；缺规格直接判失败）
+    for f in parts:
+        stem = os.path.splitext(f)[0]
+        spec = stem + ".audit.json"
+        rec = {"part": f, "spec": spec if os.path.isfile(spec) else None}
+        if not os.path.isfile(spec):
+            rec["status"] = "fail"
+            rec["problems"] = ["缺旁挂体检规格 %s.audit.json（按 references/15 写 air_cylinders/air_boxes/solid_points/expect）" % os.path.basename(stem)]
+            if args.allow_no_spec:
+                rec["note"] = "--allow-no-spec：仅测试放行（正式交付仍视为缺陷）"
+            result["geometry_audit"].append(rec)
+            result["problems"].append("缺体检规格: %s" % os.path.basename(f))
+            continue
+        gjson = os.path.join(tempfile.gettempdir(), "delivery_gate_geo_%d.json" % len(result["geometry_audit"]))
+        if os.path.exists(gjson):
+            os.remove(gjson)
+        code, out, err = _run([PY, os.path.join(HERE, "geometry_audit.py"), f, "--spec", spec, "--json", gjson])
+        rec["exit_code"] = code
+        rec["stdout_tail"] = out.strip().splitlines()[-4:]
+        if os.path.isfile(gjson):
+            try:
+                d = json.load(open(gjson, encoding="utf-8"))
+                r0 = (d.get("results") or [{}])[0]
+                rec["status"] = r0.get("status")
+                rec["problems"] = r0.get("problems") or []
+                rec["faces"] = r0.get("faces")
+                rec["volume_mm3"] = r0.get("volume_mm3")
+                rec["bbox_mm"] = r0.get("bbox_mm")
+            except Exception as exc:
+                rec["parse_error"] = str(exc)
+        else:
+            rec["status"] = "fail"
+            rec["problems"] = [(err or out).strip()[:500]]
+        if code != 0 or rec.get("status") != "pass":
+            result["problems"].append("geometry_audit 失败: %s" % os.path.basename(f))
+        result["geometry_audit"].append(rec)
+
+    result["status"] = "pass" if not result["problems"] else "fail"
+    with open(args.json_out, "w", encoding="utf-8") as fh:
+        json.dump(result, fh, ensure_ascii=False, indent=1)
+
+    print("[delivery_gate] 零件 %d 件；sketch_audit=%s；geometry_audit=%d/%d pass" % (
+        len(parts), "PASS" if result["sketch_audit"]["exit_code"] == 0 else "FAIL",
+        sum(1 for r in result["geometry_audit"] if r.get("status") == "pass"), len(parts)))
+    for p in result["problems"]:
+        print("  - %s" % p)
+    print("[delivery_gate] 判定：%s（%s）" % (result["status"].upper(), args.json_out))
+    return 0 if result["status"] == "pass" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

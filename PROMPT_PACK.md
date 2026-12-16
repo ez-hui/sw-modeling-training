@@ -33,6 +33,10 @@
 > | 当前状态 | **已停止，未建模、未交付** |
 >
 > 任何审计未执行 / 因缺环境报错 / 退出码非 0 = **交付未完成**；交付文档若仍有限制项，必须置顶【限制/未完成项】，禁止只写脚注或末尾备注。
+>
+> **不可降级条款**：任务再大（整机/百件）也不得用绝对坐标画草图跳过全定义、不得跳过双审计；未过双审计=未完成，最终回复必须置顶【未完成】并停止，禁止用「几何精度不受影响/后续再补约束/不影响装配」当交付；大任务拆批次，每批过 `tools\delivery_gate.py`。
+>
+> **箱体（箱座/箱盖）任务**：开工卡必须附 `references/17-减速器箱体标准特征固化清单.md` 的「箱体特征确认表」：D01~D16（箱座）/ C01~C11（箱盖）逐条写 有/无(豁免)+依据+关键参数，必做项不得漏；机器可读模板 `templates/reducer_housing_checklist.json`。
 
 ## 2. 开工门（任何建模任务的第一动作）
 
@@ -118,6 +122,7 @@ python tools\check_env.py                     # 判级 L2/L1.5/L0；退出码 0 
 python tools\install_guide.py                 # 无底座：必须弹窗 + 桌面安装说明（禁止 --no-gui）
 python tools\sketch_audit.py <目录|SLDPRT> --json out.json   # 交付前审计之一
 python tools\geometry_audit.py <SLDPRT> --json geo.json      # 交付前审计之二（缺一则不得交付）
+python tools\delivery_gate.py <目录|SLDPRT> --json 交付门禁.json  # 串联双审计；退出码 0 才可宣布完成
 ```
 
 ```python

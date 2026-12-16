@@ -1,6 +1,6 @@
 ---
 name: sw-modeling-training
-description: "【SolidWorks/SW 建模先读·强制】只要用户要求用 SolidWorks（SW）建模、画草图、建零件、改模型、做装配、出工程图或建机械零件（箱座/箱体/轴/齿轮/端盖/法兰等），必须先加载本技能，再调用 solidworks-automation 或任何其他 SW 自动化技能/插件。本技能给出：调用顺序硬门（先声明已加载 + 开工卡）、建模八要则、草图原点与基准、草图全定义守卫 sketch_guard、双审计（草图 sketch_audit + 几何体检 geometry_audit）、设置只读守卫、圆角/倒角规则、无底座引导、坑清单与实测案例。未输出开工卡不得调用任何 SolidWorks API；环境判 L1.5/L0 时禁止开工（不得用 raw COM 硬做），必须先弹窗引导并停止。"
+description: "【SolidWorks/SW 建模先读·强制】只要用户要求用 SolidWorks（SW）建模、画草图、建零件、改模型、做装配、出工程图或建机械零件（箱座/箱体/轴/齿轮/端盖/法兰等），必须先加载本技能，再调用 solidworks-automation 或任何其他 SW 自动化技能/插件。本技能给出：调用顺序硬门（先声明已加载 + 开工卡）、建模八要则、草图原点与基准、草图全定义守卫 sketch_guard、双审计（草图 sketch_audit + 几何体检 geometry_audit）、设置只读守卫、圆角/倒角规则、无底座引导、减速器箱体标准特征固化清单、交付门禁、坑清单与实测案例。未输出开工卡不得调用任何 SolidWorks API；环境判 L1.5/L0 时禁止开工（不得用 raw COM 硬做），必须先弹窗引导并停止；大任务不得降级，未过双审计=未完成。"
 metadata: { "openclaw": { "os": ["win32"], "requires": { "anyBins": ["python"] } } }
 ---
 
@@ -29,6 +29,10 @@ metadata: { "openclaw": { "os": ["win32"], "requires": { "anyBins": ["python"] }
 
 > **L1.5 不是灰色地带。** “SolidWorks 能启动 + 有 pywin32，只是没底座” = **工具链不完整**，规范要求停止自动建模，
 > 按 §-3 运行 `install_guide.py`（必须弹窗，禁止 `--no-gui`）并等待用户安装；判到 L2 之前不建任何特征。
+>
+> **不可降级条款（大任务同样适用）**：任务再大（整机 / 百件 / 多零件）也不得降级——不得用绝对坐标画草图跳过全定义、
+> 不得跳过双审计；未过双审计 = **未完成**，最终回复必须**置顶【未完成】**并停止，禁止用「几何精度不受影响 /
+> 后续再补约束 / 不影响装配」把失败包装成交付。大任务按零件/批次拆分，每批过 `tools\delivery_gate.py` 才算交付。
 
 **违规判定**：直接调用 `sw_part.extrude_boss / FeatureCut / sketch(...)` 等任何 SW API，而没有先输出开工卡 →
 立即停止，补开工卡后重做该步。**L1.5/L0 判级后仍调用任何 SW API（含自写 win32com/COM）或未执行双审计就交付 → 同样违规**，
@@ -107,6 +111,10 @@ with sketch(m, "前视基准面") as sk:
 extrude_boss(m, sk, mm(10))
 ```
 
+> **箱体类任务追加（箱座 / 箱盖 / 减速器外壳）**：必须读 `references/17-减速器箱体标准特征固化清单.md`，
+> 在开工卡里附「**箱体特征确认表**」：D01~D16（箱座）/ C01~C11（箱盖）逐条写 `有/无(豁免)+依据+关键参数`，
+> 必做项不得漏；机器可读模板 `templates/reducer_housing_checklist.json`。漏填确认表 = 违规。
+>
 > 违反顺序的典型后果（2026-12-06 实测）：13 个零件 81 张草图，只有 2 张全定义、50 张零约束，
 > 最后靠人逐张补——返工成本远大于开工前 30 秒输出开工卡。
 
@@ -346,6 +354,11 @@ sketch_line(m, mm(-48), mm(-88), mm(232), mm(-88))   # ✗ 绝对坐标，且画
 > **审计未执行 = 交付未完成。** `sketch_audit.py` / `geometry_audit.py` 任何一份因缺底座、导入报错、未运行或退出码非 0，
 > 都**不得**用自建数值校验 / 口头说明替代；必须停止并按 §-3 走阻断卡，已建模型不得作为交付。
 > 交付文档若仍有未完成项，必须放在文档**最顶部**的【限制 / 未完成项】里，禁止只写脚注或末尾备注。
+>
+> **不可降级（大任务专项）**：整机/百件也不许用坐标画法跳过全定义、不许跳过双审计；「几何精度不受影响 / 后续补约束 /
+> 不影响装配」不是交付理由。未完成必须置顶【未完成】并停止。**交付门禁**：
+> `python tools\delivery_gate.py <零件或目录> --json 交付门禁.json`（串联 sketch_audit + geometry_audit；
+> 要求每个零件有旁挂 `<零件>.audit.json`；两者都 PASS、退出码 0 才能宣布完成）。
 
 ```bash
 python tools\sketch_audit.py "out/减速器" --json audit.json
@@ -608,6 +621,7 @@ python tools\geometry_audit.py "模型\测试箱座1.SLDPRT" --json geo.json   #
 | 倾斜基准面怎么建（基准面+基准轴+夹角）、斜凸台/斜孔（油标尺凸台类） | `references/14-倾斜基准面与斜凸台.md` + `tools/sw_datum.py` |
 | 怎么防“草图审计全绿但几何已废”（几何功能体检 v2 网格空气/固体采样、构建内自检） | `references/15-几何功能体检与防漏检.md` + `tools/geometry_audit.py` |
 | 斜基准面/多种斜凸台、拉伸凸台与切除的终止类型选用（UpToBody/UpToNext/UpToSurface/Offset/MidPlane/ThroughAll/ThroughNext/ThroughAllBoth） | `references/16-拉伸类型与斜凸台练习.md` + `tools/sw_extrude.py` |
+| 减速器箱体标准特征固化清单（箱座 D01~D16 / 箱盖 C01~C11、顺序、经验参数、验收硬门） | `references/17-减速器箱体标准特征固化清单.md` + `templates/reducer_housing_checklist.json` |
 | 图纸数据有疑问、要停下反馈 | `references/00-图纸校验.md` |
 | 报错、特征失败、API 找不到成员 | `references/20-坑清单.md` |
 | 完整建模顺序与判据 | `references/30-通用顺序.md` |

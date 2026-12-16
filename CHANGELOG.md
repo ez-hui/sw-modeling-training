@@ -236,3 +236,14 @@
   5) `PROMPT_PACK.md` 判级表/阻断卡/命令同步（去掉 `[--no-gui]` 推荐，加 geometry_audit）；`README.md` 强制流程与已知限制补充；`安装与验收.md` 排查表增加 L1.5 行；`references/20-坑清单.md` 新增 **K6**（本次反馈全记录与对策）；
   6) `index.json` 新增 `env_gate_rule` 与 decision，`updated=2026-12-16`；本节 CHANGELOG。
 - **实测**：`check_env.py --simulate-no-base` → L1.5 + ⛔ 禁止开工（exit 1）；`install_guide.py --no-gui` → 拒绝（exit 2）；`install_guide.py --no-gui --test-only` → 正常；临时目录模拟无底座运行 `sketch_audit.py` → 打印处理步骤（exit 2）；`py_compile` 全过。
+
+### 追加 30（2026-12-16 19:45 · v1.0.2：减速器箱体标准特征固化清单 + 交付门禁 delivery_gate + 不可降级条款）
+- **背景**：外部用户反馈另一执行者用本包做 127 组件二级减速器总装，草图全定义率 0%（总结第八节自认）却把「验收结果 ✓」写成交付。实测复核其 zip：`01_箱座` 16 草图 0 全定义（0%）、`02_箱盖` 11/0（0%）、`03_输入轴` 8/2（25%），合计 35 草图 2 全定义（6%），3 件全部 FAIL；无开工卡/逐草图 guard/`[feat N]`/双审计；典型坐标画法（草图1 status=2、dims=0、relations=4）。
+- **v1.0.2 加固**：
+  1) 新增 `references/17-减速器箱体标准特征固化清单.md`：箱座 **D01~D16**、箱盖 **C01~C11** 强制编号/级别/要求/验证；标准建模顺序；经验参数（δ=0.025a+3 等）；实测样例（测试箱座1 v8）；验收硬门；箱体任务开工卡必须附「箱体特征确认表」（逐条 有/无+依据+关键参数，必做项不得漏）；
+  2) 新增 `templates/reducer_housing_checklist.json`（与 ref17 ID 对应的机器可读清单/顺序/验收项）；
+  3) 新增 `tools/delivery_gate.py`：串联 `sketch_audit` + `geometry_audit`，要求每个零件旁挂 `<零件>.audit.json`（缺规格直接 FAIL），两者 PASS 且退出码 0 才允许宣布完成；实测合格 `测试箱座1.SLDPRT` → PASS（0）；反馈 `01_箱座.SLDPRT` → FAIL（1：sketch_audit exit 1 + 缺体检规格）；
+  4) **不可降级条款**写入 SKILL 顶部/第 5 要则/PROMPT_PACK/README：大任务（整机/百件）不得用坐标画法跳过全定义/双审计；未过双审计 = 未完成，最终回复必须置顶【未完成】并停止，禁止用「几何精度不受影响/后续补约束/不影响装配」当交付；大任务按零件/批次拆分，每批过 `delivery_gate.py`；
+  5) `references/20-坑清单.md` 新增 **K7**（127 组件降级交付实录 + 实测数字 + 对策）；`references/60 §10` 指向 ref17；`README.md` 目录树更新（references 20 篇、tools 22 个、templates/）；`index.json` 增 ref17/tools.delivery_gate/housing_feature_rule/anti_downgrade_rule/decision；
+  6) VERSION → **1.0.2**；三处 sync_all 差异 0；GitHub main + Release v1.0.2 + zip 资产。
+- **教训**：光有「规则写在文档里」挡不住大任务降级；必须把箱体特征做成编号清单（漏项可见）+ 交付门禁脚本（失败可见）+ 失败即停话术（不能把失败写成交付）。
