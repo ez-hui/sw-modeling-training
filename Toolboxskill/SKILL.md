@@ -110,7 +110,7 @@ Toolbox 自带的三个特征（`HubNearOne`、`Bore`、`Keyway`）**驱动不�
 | `IFeature::SetSuppression2(1, 0, ...)` | **返回 True 但状态不变**（读回 `IsSuppressed` 仍是 True） |
 | `Select2 + EditUnsuppress()` | ✅ 真的解除了（`supp=False`）—— 但只对 `Keyway` 有效 |
 | `HubNearOne` 解除后 | 草图画好了、`Length@HubNearOne`=10 也写了，**几何一点不长**（Boss 终止条件驱动不了） |
-| Toolbox 的孔 | 自带切除深度按齿宽设置 → **盖不到 15~25 那一段毂，毂是实心的** |
+| Toolbox 的孔 | 自带切除深度按齿宽设置 → **盖不到 15～25 那一段毂，毂是实心的** |
 
 所以最终做法：**齿形用 Toolbox，毂/孔/键槽用我们自己的特征补**，顺序不能换：
 
